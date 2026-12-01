@@ -6,9 +6,8 @@ __pycache__/
 *.py[cod]
 
 # Generated output
+.vite/
 .next/
-.nuxt/
-.output/
 dist/
 build/
 coverage/

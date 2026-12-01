@@ -368,6 +368,10 @@
   min-width: 0;
 }
 
+.bookCoverLink {
+  display: block;
+}
+
 .bookCover {
   position: relative;
   display: flex;
@@ -478,6 +482,21 @@
 .bookInfo p span {
   margin: 0 3px;
   color: #b0ad9f;
+}
+
+.detailLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 9px;
+  color: #536b57;
+  font-size: 10px;
+}
+
+.detailLink:hover {
+  color: #303d32;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .available,

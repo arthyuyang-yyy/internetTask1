@@ -30,8 +30,11 @@
 | README.md、AI_USAGE.md（主题与需求阶段） | AI生成图书借阅网站的需求、角色、功能验收标准、初步数据设计及本条使用记录初稿 | 用户确定图书借还主题，要求先完善文档，后由本人检查并push；区分计划与已实现功能 | 直接采用 |
 | web/（Next.js 项目骨架） | 使用 create-next-app 初始化 JavaScript + App Router 项目，并安装 Next.js、React、ESLint 等依赖 | 按课程要求选择 JavaScript；保留仓库根目录已有文档与 Git 历史 | 直接采用 |
 | web/src/app/page.js、page.module.css、globals.css、layout.js | AI编写图书目录首页初版、响应式样式、搜索与分类筛选交互及页面元信息；书目数据仍为演示数据 | 要求围绕班级共享书架设计首页，搜索书名/作者/分类，分类筛选，并清楚区分现有界面和未完成的借还功能；根据浏览器编译报错修正组合 CSS 类名，并运行生产构建确认编译通过 | 修改后采用，待本人学习核对 |
+| web/src/data/books.js | 将书目演示数据集中管理，补充图书简介、出版信息和实体副本状态，并从副本状态计算可借数量 | 在保留首页搜索与分类筛选的基础上，让目录页和详情页读取同一份书目数据 | 待本人学习核对 |
+| web/src/app/books/[id]/page.js、book-detail.module.css、page.js、page.module.css | 增加按图书编号访问的详情页；目录封面与“查看详情”链接跳转到对应图书，详情页展示简介、出版信息、馆藏位置和副本状态 | 先完成可浏览的详情页面；借阅、登录和数据库功能仍按 README 计划后续实现 | 待本人学习核对 |
+| web/src/main.js、App.vue、router/index.js、views/*.vue、vite.config.js | 根据课程 Vue 3 内容，将原 Next.js/React 页面迁移为 Vue 单文件组件；用 Vue Router 实现目录、详情和未找到页面导航，复用原图书数据与页面样式 | 用户完成 Vue 3 学习后，要求根据课程 PPT 将作业项目调整为 Vue；保留现有页面功能和演示数据，不提前实现登录及数据库 | 待本人学习核对 |
 
-当前已生成 Next.js 项目骨架和图书目录首页初版。后续新增 AI 辅助环节时继续填写，并注明直接采用、修改后采用或仅作参考。
+当前前端已迁移为 Vue 3 + Vite + Vue Router，包含图书目录、详情和未找到页面。此前 Next.js/React 文件已由 Vue 实现替代；后续新增 AI 辅助环节时继续填写，并注明直接采用、修改后采用或仅作参考。
 
 ## 五、可解释性确认
 
