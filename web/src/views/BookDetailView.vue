@@ -1,12 +1,27 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import { books, getAvailableCount } from "../data/books.js";
+import { books, borrowCopy, getAvailableCount, getBorrowedCount, returnCopy } from "../data/books.js";
+import CopyList from "../components/CopyList.vue";
 import styles from "./BookDetailView.module.css";
 
 const route = useRoute();
 const book = computed(() => books.find((item) => item.id === Number(route.params.id)));
 const availableCount = computed(() => (book.value ? getAvailableCount(book.value) : 0));
+const borrowedCount = computed(() => (book.value ? getBorrowedCount(book.value) : 0));
+const actionMessage = ref("");
+
+function handleBorrow(copyCode) {
+  actionMessage.value = borrowCopy(book.value, copyCode)
+    ? `已登记借阅 ${copyCode}（演示操作）`
+    : "该副本当前不可借，请刷新状态后重试。";
+}
+
+function handleReturn(copyCode) {
+  actionMessage.value = returnCopy(book.value, copyCode)
+    ? `已登记归还 ${copyCode}（演示操作）`
+    : "该副本当前不在借出状态。";
+}
 </script>
 
 <template>
@@ -48,7 +63,9 @@ const availableCount = computed(() => (book.value ? getAvailableCount(book.value
           <div><span>图书分类</span><strong>{{ book.category }}</strong></div>
           <div><span>馆藏副本</span><strong>{{ book.copies.length }} 本</strong></div>
           <div><span>当前可借</span><strong>{{ availableCount }} 本</strong></div>
+          <div><span>当前借出</span><strong>{{ borrowedCount }} 本</strong></div>
         </div>
+        <p v-if="actionMessage" :class="styles.actionMessage" role="status">{{ actionMessage }}</p>
       </div>
     </section>
 
@@ -64,18 +81,10 @@ const availableCount = computed(() => (book.value ? getAvailableCount(book.value
           <h2>馆藏副本</h2>
           <span>{{ book.copies.length }} 本</span>
         </div>
-        <ul>
-          <li v-for="copy in book.copies" :key="copy.code">
-            <div>
-              <strong>{{ copy.code }}</strong>
-              <span>{{ copy.location }}</span>
-            </div>
-            <span :class="copy.status === 'available' ? styles.copyAvailable : styles.copyBorrowed">
-              {{ copy.status === "available" ? "可借" : "借出中" }}
-            </span>
-          </li>
-        </ul>
-        <p :class="styles.demoNote">馆藏信息为当前演示数据，在线登记功能将在后续开发中接入。</p>
+        <CopyList :copies="book.copies" @borrow="handleBorrow" @return="handleReturn" />
+        <p :class="styles.demoNote">
+          借阅与归还仅更新当前页面内存中的演示数据，刷新后会恢复初始状态；尚未接入账号和数据库。
+        </p>
       </div>
     </section>
 

@@ -1,4 +1,7 @@
-export const books = [
+import { reactive } from "vue";
+
+// 目录页和详情页共享同一份响应式演示数据，借还后两处状态会一起更新。
+export const books = reactive([
   {
     id: 1,
     title: "人类简史",
@@ -62,8 +65,32 @@ export const books = [
       { code: "BK-004-04", location: "D架·计算机区", status: "borrowed" },
     ],
   },
-];
+]);
 
 export function getAvailableCount(book) {
   return book.copies.filter((copy) => copy.status === "available").length;
+}
+
+export function getBorrowedCount(book) {
+  return book.copies.filter((copy) => copy.status === "borrowed").length;
+}
+
+export function borrowCopy(book, copyCode) {
+  const copy = book.copies.find((item) => item.code === copyCode);
+
+  // 防止副本不存在或已经借出时重复登记。
+  if (!copy || copy.status !== "available") return false;
+
+  copy.status = "borrowed";
+  return true;
+}
+
+export function returnCopy(book, copyCode) {
+  const copy = book.copies.find((item) => item.code === copyCode);
+
+  // 只有借出中的副本才能归还。
+  if (!copy || copy.status !== "borrowed") return false;
+
+  copy.status = "available";
+  return true;
 }

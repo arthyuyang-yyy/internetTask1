@@ -33,8 +33,9 @@
 | web/src/data/books.js | 将书目演示数据集中管理，补充图书简介、出版信息和实体副本状态，并从副本状态计算可借数量 | 在保留首页搜索与分类筛选的基础上，让目录页和详情页读取同一份书目数据 | 待本人学习核对 |
 | web/src/app/books/[id]/page.js、book-detail.module.css、page.js、page.module.css | 增加按图书编号访问的详情页；目录封面与“查看详情”链接跳转到对应图书，详情页展示简介、出版信息、馆藏位置和副本状态 | 先完成可浏览的详情页面；借阅、登录和数据库功能仍按 README 计划后续实现 | 待本人学习核对 |
 | web/src/main.js、App.vue、router/index.js、views/*.vue、vite.config.js | 根据课程 Vue 3 内容，将原 Next.js/React 页面迁移为 Vue 单文件组件；用 Vue Router 实现目录、详情和未找到页面导航，复用原图书数据与页面样式 | 用户完成 Vue 3 学习后，要求根据课程 PPT 将作业项目调整为 Vue；保留现有页面功能和演示数据，不提前实现登录及数据库 | 待本人学习核对 |
+| web/src/data/books.js、web/src/components/CatalogFilters.vue、BookCard.vue、CopyList.vue、web/src/views/HomeView.vue、BookDetailView.vue 及对应 CSS | 根据本次课程进度补齐图书搜索、真实分类和借阅状态筛选、借阅/归还演示、空结果提示、馆藏动态统计及父子组件通信；共用响应式演示书目保证目录与详情同步 | 用户已完成 Vue 3 第一至第六课，要求在现有项目上继续开发，使用已学的 `ref`、`computed`、数组方法、组件、props 和 emit；保留 Vue Router 与现有视觉设计，不引入后端或数据库 | AI 辅助编写并执行检查；本人需学习、核对和理解后再确认 |
 
-当前前端已迁移为 Vue 3 + Vite + Vue Router，包含图书目录、详情和未找到页面。此前 Next.js/React 文件已由 Vue 实现替代；后续新增 AI 辅助环节时继续填写，并注明直接采用、修改后采用或仅作参考。
+当前前端为 Vue 3 + Vite + Vue Router，包含图书目录、详情和未找到页面。借还仅修改内存中的演示数据，不含登录、数据库和真实持久化；刷新会恢复初始状态。新增记录描述了本次 AI 辅助开发与检查，代码可解释性仍待本人学习核对。后续新增 AI 辅助环节时继续填写，并注明实际采用程度。
 
 ## 五、可解释性确认
 

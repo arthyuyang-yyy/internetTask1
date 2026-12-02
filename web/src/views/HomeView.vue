@@ -1,11 +1,22 @@
 <script setup>
 import { computed, ref } from "vue";
 import { books, getAvailableCount } from "../data/books.js";
+import BookCard from "../components/BookCard.vue";
+import CatalogFilters from "../components/CatalogFilters.vue";
 import styles from "./HomeView.module.css";
 
-const categories = ["全部", "文学", "历史", "心理", "科普"];
+// 分类选项与当前演示书目保持一致。
+const categories = ["全部", "社科", "文学", "心理", "计算机"];
 const query = ref("");
 const category = ref("全部");
+const status = ref("all");
+
+const bookTotal = computed(() => books.length);
+const copyTotal = computed(() => books.reduce((total, book) => total + book.copies.length, 0));
+const availableTotal = computed(() =>
+  books.reduce((total, book) => total + getAvailableCount(book), 0),
+);
+const borrowedTotal = computed(() => copyTotal.value - availableTotal.value);
 
 const visibleBooks = computed(() => {
   const normalizedQuery = query.value.trim().toLowerCase();
@@ -14,9 +25,15 @@ const visibleBooks = computed(() => {
     const matchesCategory = category.value === "全部" || book.category === category.value;
     const matchesQuery =
       !normalizedQuery ||
-      `${book.title} ${book.author} ${book.category}`.toLowerCase().includes(normalizedQuery);
+      `${book.title} ${book.author} ${book.category}`
+        .toLowerCase()
+        .includes(normalizedQuery);
+    const matchesStatus =
+      status.value === "all" ||
+      (status.value === "available" && getAvailableCount(book) > 0) ||
+      (status.value === "borrowed" && getAvailableCount(book) === 0);
 
-    return matchesCategory && matchesQuery;
+    return matchesCategory && matchesQuery && matchesStatus;
   });
 });
 </script>
@@ -64,65 +81,32 @@ const visibleBooks = computed(() => {
           <p :class="styles.eyebrow">从一本书开始</p>
           <h2>这里有什么</h2>
         </div>
-        <p :class="styles.bookCount">目前收录 <strong>{{ books.length }}</strong> 本书</p>
+        <p :class="styles.bookCount">目前收录 <strong>{{ bookTotal }}</strong> 种图书</p>
       </div>
 
-      <div :class="styles.catalogTools">
-        <label :class="styles.searchBox">
-          <span aria-hidden="true">⌕</span>
-          <input
-            v-model="query"
-            type="search"
-            placeholder="搜索书名、作者或分类"
-            aria-label="搜索书名、作者或分类"
-          />
-          <kbd>⌘ K</kbd>
-        </label>
-        <div :class="styles.categories" aria-label="图书分类">
-          <button
-            v-for="item in categories"
-            :key="item"
-            :class="category === item ? styles.categoryActive : styles.category"
-            type="button"
-            @click="category = item"
-          >
-            {{ item }}
-          </button>
-        </div>
+      <div :class="styles.stats" aria-label="馆藏统计">
+        <div><strong>{{ copyTotal }}</strong><span>馆藏总数</span></div>
+        <div><strong>{{ availableTotal }}</strong><span>可借阅</span></div>
+        <div><strong>{{ borrowedTotal }}</strong><span>已借出</span></div>
       </div>
+
+      <CatalogFilters
+        :query="query"
+        :category="category"
+        :status="status"
+        :categories="categories"
+        @query-change="query = $event"
+        @category-change="category = $event"
+        @status-change="status = $event"
+      />
 
       <div v-if="visibleBooks.length > 0" :class="styles.bookGrid">
-        <article v-for="(book, index) in visibleBooks" :key="book.id" :class="styles.bookCard">
-          <RouterLink
-            :class="styles.bookCoverLink"
-            :to="{ name: 'book-detail', params: { id: book.id } }"
-            :aria-label="`查看《${book.title}》详情`"
-          >
-            <div :class="[styles.bookCover, styles[book.color]]">
-              <span :class="styles.coverIndex">{{ String(index + 1).padStart(2, "0") }}</span>
-              <span :class="styles.coverMark">{{ book.mark }}</span>
-              <span :class="styles.coverTitle">{{ book.title }}</span>
-              <span :class="styles.coverAuthor">{{ book.author }}</span>
-              <span :class="styles.coverDecoration" aria-hidden="true">✳</span>
-            </div>
-          </RouterLink>
-          <div :class="styles.bookInfo">
-            <div>
-              <h3>{{ book.title }}</h3>
-              <p>{{ book.author }} <span>·</span> {{ book.category }}</p>
-              <RouterLink
-                :class="styles.detailLink"
-                :to="{ name: 'book-detail', params: { id: book.id } }"
-              >
-                查看详情 <span aria-hidden="true">→</span>
-              </RouterLink>
-            </div>
-            <span :class="getAvailableCount(book) > 0 ? styles.available : styles.unavailable">
-              <i />
-              {{ getAvailableCount(book) > 0 ? `可借 ${getAvailableCount(book)} 本` : "暂时借完" }}
-            </span>
-          </div>
-        </article>
+        <BookCard
+          v-for="(book, index) in visibleBooks"
+          :key="book.id"
+          :book="book"
+          :index="index"
+        />
       </div>
 
       <div v-else :class="styles.emptyState">

@@ -17,7 +17,7 @@
   align-items: center;
   gap: 11px;
   color: #343a33;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -36,7 +36,7 @@
 .breadcrumb,
 .footer a {
   color: #6f796a;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .backLink:hover,
@@ -92,21 +92,21 @@
 
 .coverMark {
   margin-bottom: 22px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.15em;
   opacity: 0.78;
 }
 
 .coverTitle {
   font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
-  font-size: clamp(24px, 3vw, 34px);
+  font-size: clamp(29px, 3vw, 41px);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
 .coverAuthor {
   margin-top: 18px;
-  font-size: 12px;
+  font-size: 15px;
   opacity: 0.82;
 }
 
@@ -124,7 +124,7 @@
 .eyebrow {
   margin: 0 0 12px;
   color: #73836e;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -133,7 +133,7 @@
   margin: 0;
   color: #303b32;
   font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
-  font-size: clamp(30px, 4vw, 42px);
+  font-size: clamp(36px, 4vw, 50px);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -141,7 +141,7 @@
 .author {
   margin: 12px 0 0;
   color: #828077;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .summary {
@@ -149,7 +149,7 @@
   margin: 27px 0 21px;
   color: #666a61;
   font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
-  font-size: 17px;
+  font-size: 21px;
   line-height: 1.9;
 }
 
@@ -158,7 +158,7 @@
   align-items: center;
   gap: 9px;
   color: #52694f;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .availableDot,
@@ -173,7 +173,7 @@
 
 .metadata {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-top: 31px;
   padding-top: 20px;
@@ -188,11 +188,17 @@
 
 .metadata span,
 .metadata strong {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .metadata span { color: #9b988d; }
 .metadata strong { color: #52574e; font-weight: 500; }
+
+.actionMessage {
+  margin: 12px 0 0;
+  color: #536b57;
+  font-size: 14px;
+}
 
 .descriptionSection {
   display: grid;
@@ -206,14 +212,14 @@
   margin: 0;
   color: #343b32;
   font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 500;
 }
 
 .description {
   margin: 17px 0 0;
   color: #74746c;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 2;
 }
 
@@ -226,7 +232,7 @@
 
 .copyHeading > span {
   color: #929086;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .copies ul {
@@ -251,22 +257,46 @@
   gap: 5px;
 }
 
+.copyActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.loanButton,
+.returnButton {
+  min-width: 54px;
+  padding: 6px 10px;
+  border: 1px solid #dce2d7;
+  border-radius: 3px;
+  color: #536b57;
+  background: #f5f6f0;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.loanButton:hover,
+.returnButton:hover {
+  border-color: #aebba5;
+  background: #eef0e8;
+}
+
 .copies li strong {
   color: #51574d;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .copies li div span {
   color: #99968b;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .copyAvailable,
 .copyBorrowed {
   flex: 0 0 auto;
   color: #60785c;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .copyBorrowed { color: #a09b8e; }
@@ -274,7 +304,7 @@
 .demoNote {
   margin: 13px 0 0;
   color: #9b988d;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -284,7 +314,7 @@
   padding: 19px 0 28px;
   border-top: 1px solid #e8e5de;
   color: #71806a;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -305,11 +335,12 @@
 
 @media (max-width: 420px) {
   .pageShell { width: calc(100% - 28px); }
-  .brand { gap: 8px; font-size: 13px; }
+  .brand { gap: 8px; font-size: 16px; }
   .brandIcon { width: 30px; height: 30px; }
-  .backLink { font-size: 10px; }
-  .breadcrumb { padding-bottom: 22px; font-size: 10px; }
+  .backLink { font-size: 13px; }
+  .breadcrumb { padding-bottom: 22px; font-size: 13px; }
   .detailLayout { padding-top: 8px; }
-  .summary { font-size: 15px; }
+  .summary { font-size: 18px; }
   .metadata { grid-template-columns: 1fr 1fr; }
+  .copyActions { gap: 7px; }
 }
