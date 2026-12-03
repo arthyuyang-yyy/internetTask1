@@ -31,11 +31,14 @@ function handleReturn(copyCode) {
         <span :class="styles.brandIcon">书</span>
         <span>班级共享书架</span>
       </RouterLink>
-      <RouterLink :class="styles.backLink" :to="{ name: 'home' }">← 返回图书目录</RouterLink>
+      <div :class="styles.headerLinks">
+        <RouterLink :class="styles.recordsLink" :to="{ name: 'records' }">我的借阅</RouterLink>
+        <RouterLink :class="styles.backLink" :to="{ name: 'home', query: route.query }">← 返回图书目录</RouterLink>
+      </div>
     </header>
 
     <nav :class="styles.breadcrumb" aria-label="当前位置">
-      <RouterLink :to="{ name: 'home' }">图书目录</RouterLink>
+      <RouterLink :to="{ name: 'home', query: route.query }">图书目录</RouterLink>
       <span aria-hidden="true">/</span>
       <span>{{ book.title }}</span>
     </nav>
@@ -83,14 +86,14 @@ function handleReturn(copyCode) {
         </div>
         <CopyList :copies="book.copies" @borrow="handleBorrow" @return="handleReturn" />
         <p :class="styles.demoNote">
-          借阅与归还仅更新当前页面内存中的演示数据，刷新后会恢复初始状态；尚未接入账号和数据库。
+          借阅与归还会同步更新图书库存和借阅记录，并保存在当前浏览器；尚未接入账号和数据库。
         </p>
       </div>
     </section>
 
     <footer :class="styles.footer">
       <span>班级共享书架</span>
-      <RouterLink :to="{ name: 'home' }">返回首页</RouterLink>
+      <RouterLink :to="{ name: 'home', query: route.query }">返回首页</RouterLink>
     </footer>
   </main>
 </template>

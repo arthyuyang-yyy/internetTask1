@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { books, getAvailableCount } from "../data/books.js";
 import BookCard from "../components/BookCard.vue";
 import CatalogFilters from "../components/CatalogFilters.vue";
@@ -7,9 +8,50 @@ import styles from "./HomeView.module.css";
 
 // 分类选项与当前演示书目保持一致。
 const categories = ["全部", "社科", "文学", "心理", "计算机"];
-const query = ref("");
-const category = ref("全部");
-const status = ref("all");
+const route = useRoute();
+const router = useRouter();
+const query = ref(typeof route.query.keyword === "string" ? route.query.keyword : "");
+const category = ref(categories.includes(route.query.category) ? route.query.category : "全部");
+const status = ref(["all", "available", "borrowed"].includes(route.query.status) ? route.query.status : "all");
+
+function updateRouteQuery() {
+  const nextQuery = { ...route.query };
+  if (query.value.trim()) nextQuery.keyword = query.value.trim();
+  else delete nextQuery.keyword;
+  if (category.value !== "全部") nextQuery.category = category.value;
+  else delete nextQuery.category;
+  if (status.value !== "all") nextQuery.status = status.value;
+  else delete nextQuery.status;
+
+  router.replace({ name: "home", query: nextQuery });
+}
+
+function changeQuery(value) {
+  query.value = value;
+  updateRouteQuery();
+}
+
+function changeCategory(value) {
+  category.value = value;
+  updateRouteQuery();
+}
+
+function changeStatus(value) {
+  status.value = value;
+  updateRouteQuery();
+}
+
+// URL 查询参数变化时（包括前进/后退）同步输入框和筛选按钮。
+watch(
+  () => route.query,
+  (routeQuery) => {
+    query.value = typeof routeQuery.keyword === "string" ? routeQuery.keyword : "";
+    category.value = categories.includes(routeQuery.category) ? routeQuery.category : "全部";
+    status.value = ["all", "available", "borrowed"].includes(routeQuery.status)
+      ? routeQuery.status
+      : "all";
+  },
+);
 
 const bookTotal = computed(() => books.length);
 const copyTotal = computed(() => books.reduce((total, book) => total + book.copies.length, 0));
@@ -47,11 +89,12 @@ const visibleBooks = computed(() => {
       </a>
 
       <nav :class="styles.nav" aria-label="主导航">
-        <a :class="styles.navActive" href="#catalog">图书目录</a>
+        <RouterLink :class="styles.navActive" :to="{ name: 'home', hash: '#catalog', query: route.query }">图书目录</RouterLink>
         <a href="#about">关于书架</a>
+        <RouterLink :to="{ name: 'records' }">我的借阅</RouterLink>
       </nav>
 
-      <a :class="styles.readerLink" href="#catalog">读者入口 <span>↗</span></a>
+      <RouterLink :class="styles.readerLink" :to="{ name: 'records' }">借阅记录 <span>↗</span></RouterLink>
     </header>
 
     <section :class="styles.hero" id="top">
@@ -95,9 +138,9 @@ const visibleBooks = computed(() => {
         :category="category"
         :status="status"
         :categories="categories"
-        @query-change="query = $event"
-        @category-change="category = $event"
-        @status-change="status = $event"
+        @query-change="changeQuery"
+        @category-change="changeCategory"
+        @status-change="changeStatus"
       />
 
       <div v-if="visibleBooks.length > 0" :class="styles.bookGrid">

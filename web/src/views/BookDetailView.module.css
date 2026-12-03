@@ -32,6 +32,17 @@
   font-family: serif;
 }
 
+.headerLinks {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.recordsLink {
+  color: #6f796a;
+  font-size: 15px;
+}
+
 .backLink,
 .breadcrumb,
 .footer a {
@@ -321,6 +332,8 @@
 @media (max-width: 700px) {
   .pageShell { width: calc(100% - 36px); }
   .header { height: 68px; }
+  .headerLinks { gap: 12px; }
+  .recordsLink { font-size: 13px; }
   .detailLayout,
   .descriptionSection {
     grid-template-columns: 1fr;

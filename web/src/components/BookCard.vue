@@ -1,6 +1,9 @@
 <script setup>
 import { getAvailableCount } from "../data/books.js";
+import { useRoute } from "vue-router";
 import styles from "../views/HomeView.module.css";
+
+const route = useRoute();
 
 defineProps({
   book: { type: Object, required: true },
@@ -12,7 +15,7 @@ defineProps({
   <article :class="styles.bookCard">
     <RouterLink
       :class="styles.bookCoverLink"
-      :to="{ name: 'book-detail', params: { id: book.id } }"
+      :to="{ name: 'book-detail', params: { id: book.id }, query: route.query }"
       :aria-label="`查看《${book.title}》详情`"
     >
       <div :class="[styles.bookCover, styles[book.color]]">
@@ -29,7 +32,7 @@ defineProps({
         <p>{{ book.author }} <span>·</span> {{ book.category }}</p>
         <RouterLink
           :class="styles.detailLink"
-          :to="{ name: 'book-detail', params: { id: book.id } }"
+          :to="{ name: 'book-detail', params: { id: book.id }, query: route.query }"
         >
           查看详情 <span aria-hidden="true">→</span>
         </RouterLink>

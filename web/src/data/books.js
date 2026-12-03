@@ -67,6 +67,80 @@ export const books = reactive([
   },
 ]);
 
+// 所有页面共用同一份借阅记录，避免每个页面各自初始化库存。
+export const loans = reactive([]);
+
+// 初始演示数据里已有借出的副本，为它们补上可归还的演示记录。
+const initialBorrowedAt = new Date().toISOString();
+books.forEach((book) => {
+  book.copies
+    .filter((copy) => copy.status === "borrowed")
+    .forEach((copy) => {
+      loans.push({
+        id: `initial-${copy.code}`,
+        bookId: book.id,
+        copyCode: copy.code,
+        borrowedAt: initialBorrowedAt,
+        returnedAt: null,
+      });
+    });
+});
+
+const STORAGE_KEY = "class-shared-library-v1";
+const copyStatuses = ["available", "borrowed"];
+
+function isValidLibraryData(value) {
+  return (
+    value &&
+    Array.isArray(value.books) &&
+    Array.isArray(value.loans) &&
+    value.books.every(
+      (book) =>
+        Number.isInteger(book.id) &&
+        typeof book.title === "string" &&
+        Array.isArray(book.copies) &&
+        book.copies.every(
+          (copy) => typeof copy.code === "string" && copyStatuses.includes(copy.status),
+        ),
+    ) &&
+    value.loans.every(
+      (loan) =>
+        typeof loan.id === "string" &&
+        Number.isInteger(loan.bookId) &&
+        typeof loan.copyCode === "string" &&
+        typeof loan.borrowedAt === "string" &&
+        (loan.returnedAt === null || typeof loan.returnedAt === "string"),
+    )
+  );
+}
+
+// App.vue 在页面挂载后调用本函数；只读取本项目自己的 localStorage 键。
+export function restoreLibrary() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+
+    const parsed = JSON.parse(saved);
+    if (!isValidLibraryData(parsed)) {
+      console.warn("本地书架数据格式不正确，已继续使用初始数据。");
+      return;
+    }
+
+    books.splice(0, books.length, ...parsed.books);
+    loans.splice(0, loans.length, ...parsed.loans);
+  } catch (error) {
+    console.warn("读取本地书架数据失败，已继续使用初始数据。", error);
+  }
+}
+
+export function saveLibrary() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ books, loans }));
+  } catch (error) {
+    console.warn("保存本地书架数据失败。", error);
+  }
+}
+
 export function getAvailableCount(book) {
   return book.copies.filter((copy) => copy.status === "available").length;
 }
@@ -82,6 +156,13 @@ export function borrowCopy(book, copyCode) {
   if (!copy || copy.status !== "available") return false;
 
   copy.status = "borrowed";
+  loans.unshift({
+    id: `${Date.now()}-${copyCode}`,
+    bookId: book.id,
+    copyCode,
+    borrowedAt: new Date().toISOString(),
+    returnedAt: null,
+  });
   return true;
 }
 
@@ -91,6 +172,12 @@ export function returnCopy(book, copyCode) {
   // 只有借出中的副本才能归还。
   if (!copy || copy.status !== "borrowed") return false;
 
+  const activeLoan = loans.find(
+    (loan) => loan.bookId === book.id && loan.copyCode === copyCode && !loan.returnedAt,
+  );
+  if (!activeLoan) return false;
+
   copy.status = "available";
+  activeLoan.returnedAt = new Date().toISOString();
   return true;
 }
