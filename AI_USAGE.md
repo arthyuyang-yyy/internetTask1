@@ -34,8 +34,10 @@
 | web/src/app/books/[id]/page.js、book-detail.module.css、page.js、page.module.css | 增加按图书编号访问的详情页；目录封面与“查看详情”链接跳转到对应图书，详情页展示简介、出版信息、馆藏位置和副本状态 | 先完成可浏览的详情页面；借阅、登录和数据库功能仍按 README 计划后续实现 | 待本人学习核对 |
 | web/src/main.js、App.vue、router/index.js、views/*.vue、vite.config.js | 根据课程 Vue 3 内容，将原 Next.js/React 页面迁移为 Vue 单文件组件；用 Vue Router 实现目录、详情和未找到页面导航，复用原图书数据与页面样式 | 用户完成 Vue 3 学习后，要求根据课程 PPT 将作业项目调整为 Vue；保留现有页面功能和演示数据，不提前实现登录及数据库 | 待本人学习核对 |
 | web/src/data/books.js、web/src/components/CatalogFilters.vue、BookCard.vue、CopyList.vue、web/src/views/HomeView.vue、BookDetailView.vue 及对应 CSS | 根据本次课程进度补齐图书搜索、真实分类和借阅状态筛选、借阅/归还演示、空结果提示、馆藏动态统计及父子组件通信；共用响应式演示书目保证目录与详情同步 | 用户已完成 Vue 3 第一至第六课，要求在现有项目上继续开发，使用已学的 `ref`、`computed`、数组方法、组件、props 和 emit；保留 Vue Router 与现有视觉设计，不引入后端或数据库 | AI 辅助编写并执行检查；本人需学习、核对和理解后再确认 |
+| web/src/App.vue、web/src/data/books.js、web/src/views/RecordsView.vue 及对应 CSS、web/src/router/index.js | 在根组件恢复并持久化共享图书和借阅数据；增加借阅记录页和 `/records` 路由；登记借阅/归还时间、保持库存同步，并让搜索与分类筛选同步到 URL 查询参数；保留详情页与首页样式 | 用户已学习 Vue 3 组件通信、watch、生命周期、localStorage/JSON 与 Vue Router，要求沿用已学内容，检查已有组件，不重复拆分，不加入数据库或状态管理库，并保留未提交的依赖文件改动 | AI 辅助实现；用户需运行、检查并理解代码后确认 |
+| web/src/api/*.js、web/src/data/books.js、web/src/views/ManageBooksView.vue、HomeView.vue、BookDetailView.vue、RecordsView.vue、web/src/router/index.js、README.md | 新增本地图书数据异步接口和图书管理页；支持新增、编辑、删除，校验书名/作者/库存，避免删除有借阅历史的书；为详情加载、借还和借阅记录补充状态提示与重复操作保护；整理 Axios 请求配置及未来 API 规划；通过 Node 脚本检查表单边界、借还、库存约束和 localStorage 恢复 | 用户完成 Vue 前端十四课，要求继续保留原视觉风格，使用 Promise/async/await 与 try/catch/finally，数据访问和页面展示适度分离；只使用浏览器本地演示数据，不实现真实后端、数据库或登录 | AI 辅助编写并执行检查；ESLint 与生产构建通过（ESLint 有格式类 warning）；浏览器本地页面核验因访问授权未获准而未执行，用户仍需运行、检查和理解后确认 |
 
-当前前端为 Vue 3 + Vite + Vue Router，包含图书目录、详情和未找到页面。借还仅修改内存中的演示数据，不含登录、数据库和真实持久化；刷新会恢复初始状态。新增记录描述了本次 AI 辅助开发与检查，代码可解释性仍待本人学习核对。后续新增 AI 辅助环节时继续填写，并注明实际采用程度。
+当前前端为 Vue 3 + Vite + Vue Router，包含图书目录、详情、借阅记录、图书管理和未找到页面。图书与借阅数据暂存于浏览器 `localStorage`；页面通过异步本地 API 读写，Axios 配置仅供后续接入服务端使用。此次开发涉及 Vue 响应式数据、计算属性、组件 props/emit、Vue Router、表单校验、Promise/async/await、try/catch/finally、localStorage 和 JSON。`npm.cmd run lint`、`npm.cmd run build` 和本地 API 数据逻辑脚本检查均通过；lint 留有格式类 warning。由于本地浏览器访问授权未获准，未完成浏览器内交互验收。没有实现登录、后端或数据库；接口文档是下一阶段规划。
 
 ## 五、可解释性确认
 

@@ -157,7 +157,7 @@ export function borrowCopy(book, copyCode) {
 
   copy.status = "borrowed";
   loans.unshift({
-    id: `${Date.now()}-${copyCode}`,
+    id: `${Date.now()}-${copyCode}-${loans.length}`,
     bookId: book.id,
     copyCode,
     borrowedAt: new Date().toISOString(),

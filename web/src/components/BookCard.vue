@@ -1,5 +1,5 @@
 <script setup>
-import { getAvailableCount } from "../data/books.js";
+import { getAvailableCount } from "../api/books.js";
 import { useRoute } from "vue-router";
 import styles from "../views/HomeView.module.css";
 

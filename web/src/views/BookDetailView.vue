@@ -1,31 +1,68 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { books, borrowCopy, getAvailableCount, getBorrowedCount, returnCopy } from "../data/books.js";
+import { getAvailableCount, getBook } from "../api/books.js";
+import { borrowBook, getBorrowings, returnBook } from "../api/borrowings.js";
 import CopyList from "../components/CopyList.vue";
 import styles from "./BookDetailView.module.css";
 
 const route = useRoute();
-const book = computed(() => books.find((item) => item.id === Number(route.params.id)));
+const book = ref(null);
+const loading = ref(true);
+const loadError = ref("");
+const busy = ref(false);
 const availableCount = computed(() => (book.value ? getAvailableCount(book.value) : 0));
-const borrowedCount = computed(() => (book.value ? getBorrowedCount(book.value) : 0));
+const borrowedCount = computed(() => book.value?.copies.filter((copy) => copy.status === "borrowed").length || 0);
 const actionMessage = ref("");
 
-function handleBorrow(copyCode) {
-  actionMessage.value = borrowCopy(book.value, copyCode)
-    ? `已登记借阅 ${copyCode}（演示操作）`
-    : "该副本当前不可借，请刷新状态后重试。";
+async function loadBook(id) {
+  loading.value = true;
+  loadError.value = "";
+  try {
+    book.value = await getBook(id);
+  } catch (error) {
+    loadError.value = error.message || "图书加载失败。";
+  } finally {
+    loading.value = false;
+  }
 }
 
-function handleReturn(copyCode) {
-  actionMessage.value = returnCopy(book.value, copyCode)
-    ? `已登记归还 ${copyCode}（演示操作）`
-    : "该副本当前不在借出状态。";
+watch(() => route.params.id, loadBook, { immediate: true });
+
+async function handleBorrow(copyCode) {
+  if (busy.value) return;
+  busy.value = true;
+  try {
+    await borrowBook(book.value.id, copyCode);
+    actionMessage.value = `已登记借阅 ${copyCode}（演示操作）`;
+  } catch (error) {
+    actionMessage.value = error.message || "借阅失败，请稍后重试。";
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function handleReturn(copyCode) {
+  if (busy.value) return;
+  busy.value = true;
+  try {
+    const records = await getBorrowings();
+    const activeLoan = records.find((item) => item.bookId === book.value.id && item.copyCode === copyCode && !item.returnedAt);
+    if (!activeLoan) throw new Error("该副本当前没有未归还记录。");
+    await returnBook(activeLoan.id);
+    actionMessage.value = `已登记归还 ${copyCode}（演示操作）`;
+  } catch (error) {
+    actionMessage.value = error.message || "归还失败，请稍后重试。";
+  } finally {
+    busy.value = false;
+  }
 }
 </script>
 
 <template>
-  <main v-if="book" :class="styles.pageShell">
+  <main v-if="loading" :class="styles.pageShell"><p role="status">正在加载图书…</p></main>
+  <main v-else-if="loadError" :class="styles.pageShell"><p role="alert">{{ loadError }}</p></main>
+  <main v-else-if="book" :class="styles.pageShell">
     <header :class="styles.header">
       <RouterLink :class="styles.brand" :to="{ name: 'home' }">
         <span :class="styles.brandIcon">书</span>
@@ -84,7 +121,7 @@ function handleReturn(copyCode) {
           <h2>馆藏副本</h2>
           <span>{{ book.copies.length }} 本</span>
         </div>
-        <CopyList :copies="book.copies" @borrow="handleBorrow" @return="handleReturn" />
+        <CopyList :copies="book.copies" :disabled="busy" @borrow="handleBorrow" @return="handleReturn" />
         <p :class="styles.demoNote">
           借阅与归还会同步更新图书库存和借阅记录，并保存在当前浏览器；尚未接入账号和数据库。
         </p>
@@ -95,5 +132,9 @@ function handleReturn(copyCode) {
       <span>班级共享书架</span>
       <RouterLink :to="{ name: 'home', query: route.query }">返回首页</RouterLink>
     </footer>
+  </main>
+  <main v-else :class="styles.pageShell">
+    <h1>没有找到这本书</h1>
+    <RouterLink :to="{ name: 'home' }">返回图书目录</RouterLink>
   </main>
 </template>

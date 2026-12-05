@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { books } from "../data/books.js";
 import BookDetailView from "../views/BookDetailView.vue";
 import HomeView from "../views/HomeView.vue";
+import ManageBooksView from "../views/ManageBooksView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
 import RecordsView from "../views/RecordsView.vue";
 
@@ -17,15 +17,16 @@ const router = createRouter({
       path: "/books/:id",
       name: "book-detail",
       component: BookDetailView,
-      beforeEnter: (to) => {
-        const exists = books.some((book) => book.id === Number(to.params.id));
-        return exists ? true : { name: "not-found" };
-      },
     },
     {
       path: "/records",
       name: "records",
       component: RecordsView,
+    },
+    {
+      path: "/manage",
+      name: "manage-books",
+      component: ManageBooksView,
     },
     {
       path: "/:pathMatch(.*)*",

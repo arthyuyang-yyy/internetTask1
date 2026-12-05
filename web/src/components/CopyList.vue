@@ -3,6 +3,7 @@ import styles from "../views/BookDetailView.module.css";
 
 defineProps({
   copies: { type: Array, required: true },
+  disabled: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["borrow", "return"]);
@@ -23,6 +24,7 @@ const emit = defineEmits(["borrow", "return"]);
           v-if="copy.status === 'available'"
           :class="styles.loanButton"
           type="button"
+          :disabled="disabled"
           @click="emit('borrow', copy.code)"
         >
           借阅
@@ -31,6 +33,7 @@ const emit = defineEmits(["borrow", "return"]);
           v-else
           :class="styles.returnButton"
           type="button"
+          :disabled="disabled"
           @click="emit('return', copy.code)"
         >
           归还

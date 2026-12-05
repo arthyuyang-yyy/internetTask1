@@ -1,18 +1,31 @@
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { books, getAvailableCount } from "../data/books.js";
+import { getAvailableCount, getBooks } from "../api/books.js";
 import BookCard from "../components/BookCard.vue";
 import CatalogFilters from "../components/CatalogFilters.vue";
 import styles from "./HomeView.module.css";
 
 // 分类选项与当前演示书目保持一致。
-const categories = ["全部", "社科", "文学", "心理", "计算机"];
+const books = ref([]);
+const loading = ref(true);
+const loadError = ref("");
+const categories = computed(() => ["全部", ...new Set(books.value.map((book) => book.category))]);
 const route = useRoute();
 const router = useRouter();
 const query = ref(typeof route.query.keyword === "string" ? route.query.keyword : "");
-const category = ref(categories.includes(route.query.category) ? route.query.category : "全部");
+const category = ref(typeof route.query.category === "string" ? route.query.category : "全部");
 const status = ref(["all", "available", "borrowed"].includes(route.query.status) ? route.query.status : "all");
+
+onMounted(async () => {
+  try {
+    books.value = await getBooks();
+  } catch (error) {
+    loadError.value = error.message || "图书加载失败，请稍后重试。";
+  } finally {
+    loading.value = false;
+  }
+});
 
 function updateRouteQuery() {
   const nextQuery = { ...route.query };
@@ -46,24 +59,24 @@ watch(
   () => route.query,
   (routeQuery) => {
     query.value = typeof routeQuery.keyword === "string" ? routeQuery.keyword : "";
-    category.value = categories.includes(routeQuery.category) ? routeQuery.category : "全部";
+    category.value = typeof routeQuery.category === "string" ? routeQuery.category : "全部";
     status.value = ["all", "available", "borrowed"].includes(routeQuery.status)
       ? routeQuery.status
       : "all";
   },
 );
 
-const bookTotal = computed(() => books.length);
-const copyTotal = computed(() => books.reduce((total, book) => total + book.copies.length, 0));
+const bookTotal = computed(() => books.value.length);
+const copyTotal = computed(() => books.value.reduce((total, book) => total + book.copies.length, 0));
 const availableTotal = computed(() =>
-  books.reduce((total, book) => total + getAvailableCount(book), 0),
+  books.value.reduce((total, book) => total + getAvailableCount(book), 0),
 );
 const borrowedTotal = computed(() => copyTotal.value - availableTotal.value);
 
 const visibleBooks = computed(() => {
   const normalizedQuery = query.value.trim().toLowerCase();
 
-  return books.filter((book) => {
+  return books.value.filter((book) => {
     const matchesCategory = category.value === "全部" || book.category === category.value;
     const matchesQuery =
       !normalizedQuery ||
@@ -92,6 +105,7 @@ const visibleBooks = computed(() => {
         <RouterLink :class="styles.navActive" :to="{ name: 'home', hash: '#catalog', query: route.query }">图书目录</RouterLink>
         <a href="#about">关于书架</a>
         <RouterLink :to="{ name: 'records' }">我的借阅</RouterLink>
+        <RouterLink :to="{ name: 'manage-books' }">图书管理</RouterLink>
       </nav>
 
       <RouterLink :class="styles.readerLink" :to="{ name: 'records' }">借阅记录 <span>↗</span></RouterLink>
@@ -143,7 +157,9 @@ const visibleBooks = computed(() => {
         @status-change="changeStatus"
       />
 
-      <div v-if="visibleBooks.length > 0" :class="styles.bookGrid">
+      <p v-if="loading" role="status">正在加载图书…</p>
+      <p v-else-if="loadError" role="alert">{{ loadError }}</p>
+      <div v-else-if="visibleBooks.length > 0" :class="styles.bookGrid">
         <BookCard
           v-for="(book, index) in visibleBooks"
           :key="book.id"

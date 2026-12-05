@@ -1,15 +1,31 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
-import { books, loans, returnCopy } from "../data/books.js";
+import { getBooks } from "../api/books.js";
+import { getBorrowings, returnBook } from "../api/borrowings.js";
 import styles from "./RecordsView.module.css";
 
 const message = ref("");
+const loading = ref(true);
+const loadError = ref("");
+const busyRecordId = ref("");
+const books = ref([]);
+const loans = ref([]);
+
+onMounted(async () => {
+  try {
+    [books.value, loans.value] = await Promise.all([getBooks(), getBorrowings()]);
+  } catch (error) {
+    loadError.value = error.message || "借阅记录加载失败，请稍后重试。";
+  } finally {
+    loading.value = false;
+  }
+});
 
 const records = computed(() =>
-  loans.map((loan) => ({
+  loans.value.map((loan) => ({
     ...loan,
-    book: books.find((book) => book.id === loan.bookId),
+    book: books.value.find((book) => book.id === loan.bookId),
   })),
 );
 
@@ -18,11 +34,17 @@ function formatTime(value) {
   return new Date(value).toLocaleString("zh-CN", { hour12: false });
 }
 
-function handleReturn(record) {
-  const book = books.find((item) => item.id === record.bookId);
-  message.value = book && returnCopy(book, record.copyCode)
-    ? `《${book.title}》已归还，库存已更新。`
-    : "归还操作未完成，请确认这本书仍处于借出状态。";
+async function handleReturn(record) {
+  if (busyRecordId.value) return;
+  busyRecordId.value = record.id;
+  try {
+    await returnBook(record.id);
+    message.value = `《${record.book?.title || "图书"}》已归还，库存已更新。`;
+  } catch (error) {
+    message.value = error.message || "归还操作未完成，请稍后重试。";
+  } finally {
+    busyRecordId.value = "";
+  }
 }
 </script>
 
@@ -36,6 +58,7 @@ function handleReturn(record) {
       <nav :class="styles.nav" aria-label="主导航">
         <RouterLink :to="{ name: 'home' }">图书目录</RouterLink>
         <RouterLink :class="styles.navActive" :to="{ name: 'records' }">我的借阅</RouterLink>
+        <RouterLink :to="{ name: 'manage-books' }">图书管理</RouterLink>
       </nav>
       <RouterLink :class="styles.backLink" :to="{ name: 'home' }">← 返回图书目录</RouterLink>
     </header>
@@ -47,7 +70,10 @@ function handleReturn(record) {
 
       <p v-if="message" :class="styles.message" role="status">{{ message }}</p>
 
-      <div v-if="records.length" :class="styles.recordList">
+      <p v-if="loading" role="status">正在加载借阅记录…</p>
+      <p v-else-if="loadError" role="alert">{{ loadError }}</p>
+
+      <div v-else-if="records.length" :class="styles.recordList">
         <article v-for="record in records" :key="record.id" :class="styles.recordCard">
           <div
             v-if="record.book"
@@ -70,15 +96,16 @@ function handleReturn(record) {
             v-if="!record.returnedAt && record.book"
             :class="styles.returnButton"
             type="button"
+            :disabled="Boolean(busyRecordId)"
             @click="handleReturn(record)"
           >
-            归还图书
+            {{ busyRecordId === record.id ? "正在处理…" : "归还图书" }}
           </button>
           <span v-else :class="styles.returnedLabel">已完成</span>
         </article>
       </div>
 
-      <div v-else :class="styles.emptyState">
+      <div v-else-if="!loading && !loadError" :class="styles.emptyState">
         <span aria-hidden="true">书</span>
         <h2>还没有借阅记录</h2>
         <p>去图书目录看看有没有感兴趣的书吧。</p>
