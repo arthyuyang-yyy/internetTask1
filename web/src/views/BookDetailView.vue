@@ -34,7 +34,8 @@ async function handleBorrow(copyCode) {
   busy.value = true;
   try {
     await borrowBook(book.value.id, copyCode);
-    actionMessage.value = `已登记借阅 ${copyCode}（演示操作）`;
+    actionMessage.value = `已登记借阅 ${copyCode}，库存和记录已保存。`;
+    await loadBook(book.value.id);
   } catch (error) {
     actionMessage.value = error.message || "借阅失败，请稍后重试。";
   } finally {
@@ -50,7 +51,8 @@ async function handleReturn(copyCode) {
     const activeLoan = records.find((item) => item.bookId === book.value.id && item.copyCode === copyCode && !item.returnedAt);
     if (!activeLoan) throw new Error("该副本当前没有未归还记录。");
     await returnBook(activeLoan.id);
-    actionMessage.value = `已登记归还 ${copyCode}（演示操作）`;
+    actionMessage.value = `已登记归还 ${copyCode}，库存和记录已更新。`;
+    await loadBook(book.value.id);
   } catch (error) {
     actionMessage.value = error.message || "归还失败，请稍后重试。";
   } finally {
@@ -121,9 +123,16 @@ async function handleReturn(copyCode) {
           <h2>馆藏副本</h2>
           <span>{{ book.copies.length }} 本</span>
         </div>
-        <CopyList :copies="book.copies" :disabled="busy" @borrow="handleBorrow" @return="handleReturn" />
+        <p v-if="!book.copies.length" :class="styles.demoNote">当前没有馆藏副本。</p>
+        <CopyList
+          v-else
+          :copies="book.copies"
+          :disabled="busy"
+          @borrow="handleBorrow"
+          @return="handleReturn"
+        />
         <p :class="styles.demoNote">
-          借阅与归还会同步更新图书库存和借阅记录，并保存在当前浏览器；尚未接入账号和数据库。
+          借阅与归还会保存到 SQLite 数据库。当前使用演示读者账号，尚未实现注册和登录。
         </p>
       </div>
     </section>

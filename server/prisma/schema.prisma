@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        Int           @id @default(autoincrement())
+  username  String        @unique
+  createdAt DateTime      @default(now())
+  records   BorrowRecord[]
+}
+
+model Book {
+  id             Int        @id @default(autoincrement())
+  title          String
+  author         String
+  category       String     @default("未分类")
+  color          String     @default("sand")
+  mark           String     @default("CLASS LIBRARY")
+  summary        String     @default("")
+  description    String     @default("")
+  cover          String?
+  totalStock     Int        @default(0)
+  availableStock Int        @default(0)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  copies         BookCopy[]
+
+  @@index([title])
+  @@index([category])
+}
+
+model BookCopy {
+  id        Int           @id @default(autoincrement())
+  code      String        @unique
+  location  String        @default("待分配")
+  status    String        @default("AVAILABLE")
+  isActive  Boolean       @default(true)
+  bookId    Int
+  book      Book          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  records   BorrowRecord[]
+
+  @@index([bookId, isActive, status])
+}
+
+model BorrowRecord {
+  id          String    @id
+  userId      Int
+  bookCopyId  Int
+  borrowedAt  DateTime  @default(now())
+  returnedAt  DateTime?
+  status      String    @default("BORROWED")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  bookCopy    BookCopy  @relation(fields: [bookCopyId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status, borrowedAt])
+  @@index([bookCopyId, status])
+}

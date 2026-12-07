@@ -49,3 +49,18 @@
 本人确认以上声明真实、准确。
 
 学号/姓名：待本人确认填写　日期：待本人确认填写
+
+## 六、后端与数据库阶段记录（2026-12-07）
+
+以下内容是前述“本地演示数据、尚未接入后端”记录的后续开发阶段，保留前面的历史，不代表前面描述的阶段已经使用数据库。
+
+| 文件范围 | AI 协助内容 | 人工核对与运行状态 |
+| --- | --- | --- |
+| `shared/initial-books.json`、`server/prisma/schema.prisma`、`server/prisma/migrations/`、`server/prisma/seed.js` | 从现有四本书和副本信息整理唯一种子数据源；设计 User、Book、BookCopy、BorrowRecord 关系、外键、状态和重复运行不重置借阅数据的初始化脚本。 | 保留原书名、作者、分类、简介、封面展示标记、馆藏编号、位置及初始借出状态。Prisma CLI 与 Client/适配器版本需本机保持兼容后执行迁移和种子。 |
+| `server/src/`、`server/prisma7.config.ts` | AI 协助编写 Express API、参数校验、错误中间件、Prisma SQLite 初始化、图书 CRUD、事务式借阅/归还及演示账号处理。 | 本轮环境中的 Prisma CLI 是 8.0.0-rc.40，而 Prisma Client 和 SQLite 适配器为 7.10.1；已按 Prisma 官方并行安装方式改用 `@prisma/prisma7` 与 `prisma7` CLI。npm registry DNS 解析失败，未能下载该 CLI、刷新锁文件、生成客户端或实测数据库端点。 |
+| `web/src/api/`、`web/src/views/`、`web/vite.config.js`、`web/src/App.vue` | 将原有前端 API 替换为 Fetch API 请求，增加 Vite `/api` 代理、网络错误提示、操作后刷新服务器数据；移除图书和借阅数据由 `localStorage` 作为最终来源的逻辑。 | 保留现有页面和交互风格。`npm.cmd run build` 通过；`npm.cmd run lint` 通过但仍有 113 条 Vue 排版 warning。Vite 启动成功，但沙箱拒绝本地 TCP socket，未完成浏览器人工验收。 |
+| `README.md`、`.gitignore`、本文件 | 补齐后端启动、迁移、接口和数据限制说明，并记录本阶段 AI 协助范围。 | 本人需要安装/对齐依赖后启动前后端，检查数据库迁移、API、借还事务和页面刷新持久化，再确认并补填个人信息。未进行 Git commit 或 push。 |
+
+补充检查：在独立 SQLite 文件上执行初始迁移 SQL，并核对初始图书/副本/借阅数、借还数据事务及关闭后重新打开数据库后的数据，均通过。该检查没有运行 Prisma Client 或 Express HTTP 接口。后端 CLI 安装、Prisma generate/API 集成、npm audit 和本地 HTTP 页面检查因 npm registry DNS 或沙箱 socket 限制未能完成；README 中已记录具体结果。
+
+本阶段的项目代码包含 AI 辅助生成的内容。提交前应由本人阅读并理解 `server/src/routes/` 的请求处理与事务、`server/prisma/schema.prisma` 的外键关联、`server/prisma/seed.js` 的幂等初始化，以及 `web/src/api/` 的 HTTP 请求流程；需按课程要求如实申报 AI 使用并亲自运行验收。

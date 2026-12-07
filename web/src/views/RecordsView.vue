@@ -39,6 +39,7 @@ async function handleReturn(record) {
   busyRecordId.value = record.id;
   try {
     await returnBook(record.id);
+    [books.value, loans.value] = await Promise.all([getBooks(), getBorrowings()]);
     message.value = `《${record.book?.title || "图书"}》已归还，库存已更新。`;
   } catch (error) {
     message.value = error.message || "归还操作未完成，请稍后重试。";
@@ -66,7 +67,7 @@ async function handleReturn(record) {
     <section :class="styles.content">
       <p :class="styles.eyebrow">BORROWING HISTORY</p>
       <h1>我的借阅</h1>
-      <p :class="styles.intro">在这里查看借阅状态，也可以登记归还。</p>
+      <p :class="styles.intro">在这里查看借阅状态，也可以登记归还。当前使用演示读者账号，尚未实现登录和个人账号隔离。</p>
 
       <p v-if="message" :class="styles.message" role="status">{{ message }}</p>
 

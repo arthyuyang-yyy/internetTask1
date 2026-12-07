@@ -22,9 +22,13 @@ const form = reactive({
 
 const pageTitle = computed(() => (editingId.value === null ? "添加图书" : "编辑图书"));
 
+async function reloadBooks() {
+  books.value = await getBooks();
+}
+
 onMounted(async () => {
   try {
-    books.value = await getBooks();
+      await reloadBooks();
   } catch (error) {
     message.value = error.message || "图书加载失败。";
     isError.value = true;
@@ -55,6 +59,7 @@ function startEdit(book) {
     category: book.category,
     stock: book.copies.length,
     location: book.copies[0]?.location || "",
+    mark: book.mark,
     summary: book.summary,
     description: book.description,
   });
@@ -73,6 +78,7 @@ async function submitBook() {
       await updateBook(editingId.value, { ...form });
       message.value = "图书信息已保存。";
     }
+    await reloadBooks();
     isError.value = false;
     clearForm();
   } catch (error) {
@@ -88,6 +94,7 @@ async function removeBook(book) {
   busy.value = true;
   try {
     await deleteBook(book.id);
+    await reloadBooks();
     message.value = `《${book.title}》已删除。`;
     isError.value = false;
     if (editingId.value === book.id) clearForm();
@@ -115,11 +122,11 @@ async function removeBook(book) {
 
     <section class="manage-content">
       <p class="manage-eyebrow">
-        LOCAL DEMO DATA
+        LIBRARY MANAGEMENT
       </p>
       <h1>图书管理</h1>
       <p class="manage-intro">
-        在当前浏览器中维护演示书目。这里暂时没有账号和权限验证。
+        维护数据库中的图书信息。当前使用演示账号，尚未设置管理员权限。
       </p>
 
       <p

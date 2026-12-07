@@ -1,0 +1,20 @@
+{
+  "name": "class-library-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix ../web run build",
+    "dev": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "db:create": "wrangler d1 create class-shared-books-db",
+    "db:migrate:local": "wrangler d1 migrations apply class-shared-books-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply class-shared-books-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.44.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261203.1": true
+  }
+}
