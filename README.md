@@ -1,6 +1,14 @@
 # 班级共享书架——图书借阅管理系统
 
-《Internet 开发》课程作业一。项目保留原有 Vue 3 页面布局、颜色、字号、图书封面和交互方式，并在此基础上接入 Express、Prisma 和 SQLite。图书、馆藏副本和借阅记录由数据库保存，刷新或重启服务后仍可读取。
+《Internet 开发》课程作业一。项目保留原有 Vue 3 页面布局、颜色、字号、图书封面和交互方式，并提供本地开发版与 Cloudflare 线上版。线上版已部署，网页和图书数据可直接通过下方地址访问。
+
+## 线上访问
+
+[打开班级共享书架](https://class-shared-books.yeyuyang-library.workers.dev/)
+
+线上网页由 Cloudflare Workers 提供，图书、馆藏副本和借阅记录保存在 Cloudflare D1。访问线上网站不需要启动本地前端、后端或数据库。本地开发使用的 SQLite 数据库与线上 D1 数据库相互独立，不会自动同步。
+
+当前网站没有注册、登录或管理员权限。访问链接的人都可以使用图书管理和借阅功能，所有借阅记录共用演示用户 `demo-reader`；请勿在网站中存放个人敏感信息。
 
 ## 功能
 
@@ -16,9 +24,10 @@
 | 部分 | 技术 |
 | --- | --- |
 | 前端 | Vue 3、Composition API、Vue Router、Vite、JavaScript、CSS、Fetch API |
-| 后端 | Node.js、Express 5、REST API、Prisma ORM 7.10.1 |
-| 数据库 | SQLite |
-| SQLite 驱动 | `better-sqlite3` 与 `@prisma/adapter-better-sqlite3` 7.10.1 |
+| 本地后端 | Node.js、Express 5、REST API、Prisma ORM 7.10.1 |
+| 本地数据库 | SQLite、`better-sqlite3`、`@prisma/adapter-better-sqlite3` 7.10.1 |
+| 线上部署 | Cloudflare Workers、Workers Static Assets |
+| 线上数据库 | Cloudflare D1；借还状态由数据库触发器同步维护 |
 
 Prisma Client 和 SQLite 适配器使用 Prisma 7.10.1。为避免与当前 Prisma 8 CLI 命令冲突，Prisma 7 CLI 以 `@prisma/prisma7` 包安装，并通过 `prisma7` 命令运行；这套 `schema.prisma` / Migrate 配置不使用 Prisma 8 ORM 命令。
 
@@ -27,6 +36,10 @@ Prisma Client 和 SQLite 适配器使用 Prisma 7.10.1。为避免与当前 Pris
 ```text
 internet/
 ├── shared/initial-books.json       # 前后端共用的原始演示书目
+├── cloudflare/
+│   ├── migrations/                  # D1 表结构、种子数据和借还触发器
+│   ├── src/index.js                 # Cloudflare Worker API
+│   └── README.md                    # Cloudflare 部署与更新步骤
 ├── server/
 │   ├── prisma/schema.prisma        # Prisma 数据模型
 │   ├── prisma/migrations/          # SQLite 迁移及锁定文件
@@ -46,7 +59,7 @@ internet/
 
 ## 前后端结构
 
-浏览器中的 Vue 页面通过 `web/src/api/` 请求 `/api`。Vite 开发服务器将这些请求代理到 `http://localhost:3000`。Express 校验请求并调用 Prisma；Prisma 通过 SQLite 适配器读写 `server/prisma/dev.db`。借阅和归还使用数据库事务，同时更新馆藏副本、可借库存与借阅记录。
+浏览器中的 Vue 页面通过 `web/src/api/` 请求 `/api`。本地开发时，Vite 将请求代理到 `http://localhost:3000`，由 Express 和 Prisma 访问 `server/prisma/dev.db`。线上部署时，Cloudflare Worker 提供 `/api` 接口，Workers Static Assets 提供构建后的 Vue 页面，D1 保存线上数据。线上版与本地版使用不同的数据库实现，但保持相同的前端 API 路径。
 
 ## 数据库模型
 
@@ -78,11 +91,13 @@ internet/
 
 输入错误通常返回 400；资源不存在返回 404；库存不足、重复归还或存在关联历史等冲突返回 409；未处理服务器异常返回 500。错误响应形如 `{ "error": { "code": "OUT_OF_STOCK", "message": "当前没有可借副本。" } }`。
 
-## 环境要求
+## 本地开发环境要求
 
 - Windows 11、Node.js 24.22.3（或兼容的 Node.js 24）、npm、Git。
-- 依赖安装与 Prisma 版本核对完成后，前后端分别运行。
+- 要在本机开发或运行本地版时，前后端分别运行。
 - PowerShell 中使用 `npm.cmd` 和 `npx.cmd`。
+
+只想访问已部署的网站时，无需安装上述开发环境，直接使用本 README 顶部的线上网址即可。
 
 ## 安装与数据库初始化
 
@@ -118,7 +133,7 @@ npm.cmd run db:generate
 
 `db:seed` 可重复运行，不会重复创建种子副本，也不会把已有的真实借阅记录改回初始状态。不要将 `.env` 或本地 SQLite 数据库提交到 Git。
 
-## Windows 启动方式
+## 本地开发启动方式
 
 终端一启动后端：
 
@@ -135,7 +150,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-浏览器打开 `http://localhost:5173`。后端健康检查地址为 `http://localhost:3000/api/health`。
+本地开发时浏览器打开 `http://localhost:5173`。后端健康检查地址为 `http://localhost:3000/api/health`。这些地址只用于本机开发；线上网站请访问本 README 顶部的 Cloudflare 地址。
 
 ## 检查方法
 
@@ -157,24 +172,22 @@ Invoke-RestMethod 'http://localhost:3000/api/books?search=程序&category=计算
 
 数据库持久化检查：完成借阅后刷新页面或停止并重启服务，再打开图书详情和“我的借阅”确认记录与库存仍然存在。库存边界、非法请求、重复归还和管理接口也应在隔离的测试数据上检查。
 
-### 本次执行记录（2026-12-07）
+## 线上部署记录
 
-- `web`: `npm.cmd run build` 通过；`npm.cmd run lint` 通过，0 errors、113 条 Vue 排版 warning。
-- Node.js 语法及 JSON 文件检查通过。
-- 将首次迁移 SQL 应用到隔离的 SQLite 文件后，检查了 4 本初始图书、11 个副本、5 条初始借阅记录、借还事务和关闭后重开数据库的数据持久性，均通过。该检查直接使用 `better-sqlite3` 执行迁移 SQL，不能替代 Prisma CLI 或 HTTP API 的集成测试。
-- Prisma CLI 生成测试未通过：环境预装 Prisma 8.0.0-rc.40，但 ORM Client/适配器是 7.10.1；项目已将 CLI 配置为 Prisma 官方提供的 `@prisma/prisma7` 并行命令。npm registry DNS 失败，无法下载该包并刷新 `server/package-lock.json`。
-- `npm.cmd audit` 因无法连接 npm registry 而未能返回安全报告。尝试启动 Vite 开发服务器时 Vite 已启动，但当前沙箱拒绝本地 TCP socket，PowerShell 无法访问页面；真实 HTTP API 与浏览器交互因此未在此环境完成。
+- Cloudflare D1 的三份迁移已应用：数据库表结构、初始图书数据和借还状态触发器。
+- `npm.cmd run deploy` 已成功构建前端并部署 Worker。
+- 线上地址：[https://class-shared-books.yeyuyang-library.workers.dev/](https://class-shared-books.yeyuyang-library.workers.dev/)。
 
 ## 当前限制
 
 - 没有注册、登录、身份认证或管理员权限；所有浏览器操作共用 `demo-reader` 演示账号，借阅记录不按真实个人隔离。
 - 不模拟到期日期、预约、罚款或多账号并发借阅策略。
-- SQLite 用于本地课程作业，不适合作为多人生产图书馆系统的部署方案。
-- 当前运行环境的 npm registry DNS 解析失败，无法在这里下载 Prisma 7 CLI 包、刷新后端锁文件、生成 Prisma Client 或启动真实数据库接口。首次在可联网环境执行 `npm.cmd install` 会安装 `@prisma/prisma7` 并同步后端锁文件；然后再按上述步骤运行。前端 build/lint 已在现有依赖上运行。
+- 线上 Worker 使用 D1；本地开发版仍使用 SQLite。二者的数据不会自动同步。
+- 这是课程演示项目，线上地址为公开访问；没有账号和权限限制。
 
 ## 开发过程记录
 
-此前 Git 记录保留了初始化、Vue 3 迁移、搜索与借还、本地借阅持久化以及 API 数据访问封装等阶段。本次在现有前端基础上补齐 Prisma/SQLite 服务端与完整联调；没有重写 Git 历史，也没有自动提交或推送。
+Git 记录保留了前端、后端和 Cloudflare 部署的开发过程。Cloudflare 部署与更新说明见 [`cloudflare/README.md`](cloudflare/README.md)。
 
 ## AI 使用说明
 
