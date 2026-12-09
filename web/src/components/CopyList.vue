@@ -3,6 +3,7 @@ import styles from "../views/BookDetailView.module.css";
 
 defineProps({
   copies: { type: Array, required: true },
+  myBorrowedCodes: { type: Array, default: () => [] },
   disabled: { type: Boolean, default: false },
 });
 
@@ -30,7 +31,7 @@ const emit = defineEmits(["borrow", "return"]);
           借阅
         </button>
         <button
-          v-else
+          v-else-if="myBorrowedCodes.includes(copy.code)"
           :class="styles.returnButton"
           type="button"
           :disabled="disabled"
@@ -38,6 +39,7 @@ const emit = defineEmits(["borrow", "return"]);
         >
           归还
         </button>
+        <span v-else :class="styles.copyBorrowed">借出中</span>
       </div>
     </li>
   </ul>

@@ -7,10 +7,12 @@ datasource db {
 }
 
 model User {
-  id        Int           @id @default(autoincrement())
-  username  String        @unique
-  createdAt DateTime      @default(now())
-  records   BorrowRecord[]
+  id           Int           @id @default(autoincrement())
+  username     String        @unique
+  passwordHash String        @default("")
+  role         String        @default("STUDENT")
+  createdAt    DateTime      @default(now())
+  records      BorrowRecord[]
 }
 
 model Book {
@@ -23,6 +25,7 @@ model Book {
   summary        String     @default("")
   description    String     @default("")
   cover          String?
+  isActive       Boolean    @default(true)
   totalStock     Int        @default(0)
   availableStock Int        @default(0)
   createdAt      DateTime   @default(now())

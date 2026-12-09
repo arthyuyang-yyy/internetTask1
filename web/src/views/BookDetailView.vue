@@ -5,8 +5,12 @@ import { getAvailableCount, getBook } from "../api/books.js";
 import { borrowBook, getBorrowings, returnBook } from "../api/borrowings.js";
 import CopyList from "../components/CopyList.vue";
 import styles from "./BookDetailView.module.css";
+import { currentUser } from "../api/auth.js";
+import { useRouter } from "vue-router";
 
 const route = useRoute();
+const router = useRouter();
+const user = currentUser;
 const book = ref(null);
 const loading = ref(true);
 const loadError = ref("");
@@ -14,12 +18,27 @@ const busy = ref(false);
 const availableCount = computed(() => (book.value ? getAvailableCount(book.value) : 0));
 const borrowedCount = computed(() => book.value?.copies.filter((copy) => copy.status === "borrowed").length || 0);
 const actionMessage = ref("");
+const myBorrowedCodes = ref([]);
+
+async function refreshMyBorrowings() {
+  if (!user.value) {
+    myBorrowedCodes.value = [];
+    return;
+  }
+  try {
+    const records = await getBorrowings();
+    myBorrowedCodes.value = records.filter((record) => !record.returnedAt).map((record) => record.copyCode);
+  } catch {
+    myBorrowedCodes.value = [];
+  }
+}
 
 async function loadBook(id) {
   loading.value = true;
   loadError.value = "";
   try {
     book.value = await getBook(id);
+    await refreshMyBorrowings();
   } catch (error) {
     loadError.value = error.message || "图书加载失败。";
   } finally {
@@ -30,6 +49,10 @@ async function loadBook(id) {
 watch(() => route.params.id, loadBook, { immediate: true });
 
 async function handleBorrow(copyCode) {
+  if (!user.value) {
+    router.push({ name: "login", query: { redirect: route.fullPath } });
+    return;
+  }
   if (busy.value) return;
   busy.value = true;
   try {
@@ -44,6 +67,10 @@ async function handleBorrow(copyCode) {
 }
 
 async function handleReturn(copyCode) {
+  if (!user.value) {
+    router.push({ name: "login", query: { redirect: route.fullPath } });
+    return;
+  }
   if (busy.value) return;
   busy.value = true;
   try {
@@ -127,12 +154,13 @@ async function handleReturn(copyCode) {
         <CopyList
           v-else
           :copies="book.copies"
+          :my-borrowed-codes="myBorrowedCodes"
           :disabled="busy"
           @borrow="handleBorrow"
           @return="handleReturn"
         />
         <p :class="styles.demoNote">
-          借阅与归还会保存到 SQLite 数据库。当前使用演示读者账号，尚未实现注册和登录。
+          借阅记录按学号分别保存；学生登录后可借还图书，书目管理由管理员负责。
         </p>
       </div>
     </section>

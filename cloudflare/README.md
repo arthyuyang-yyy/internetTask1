@@ -25,6 +25,26 @@ npm.cmd run db:create
 
 ```powershell
 npm.cmd run db:migrate:remote
+```
+
+启用学号登录前，先为 Worker 配置 JWT 密钥（至少 32 个字符）：
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+npx.cmd wrangler secret put JWT_SECRET
+```
+
+把随机字符串粘贴到 Wrangler 提示中。数据库迁移后，预置记录账号为 `demo-reader / reader123`；新用户可在网站注册。管理员账号需先注册，再将该学号升级为管理员：
+
+```powershell
+npx.cmd wrangler d1 execute class-shared-books-db --remote --command 'UPDATE "User" SET role=''ADMIN'' WHERE username=''你的学号'''
+```
+
+示例账号用于课程演示，不要在真实业务中沿用默认密码。
+
+完成密钥配置和管理员升级后再部署：
+
+```powershell
 npm.cmd run deploy
 ```
 
@@ -43,6 +63,8 @@ npm.cmd run dev
 
 - 只改网页或 Worker 代码：运行 `npm.cmd run deploy`。
 - 改数据库表结构：新增一份 `migrations/` SQL 文件，先应用迁移，再部署。
+- `0005_fantasy_catalog.sql` 会归档旧目录并加入 20 种新书，每种 4 册；旧借阅记录仍保留。
+- `0006_refresh_seed_loans.sql` 只替换演示账号的种子借阅，让管理员的全体借阅页展示新书；学生自己的历史记录不会被改动。
 - 本地 Express 服务仍按根目录 README 中的方式启动；Cloudflare 上的数据不会自动同步回本地 SQLite。
 
 ## 借阅数据一致性

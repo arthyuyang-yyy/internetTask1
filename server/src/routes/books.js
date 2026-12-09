@@ -1,6 +1,7 @@
 const express = require("express");
 const prisma = require("../db/prisma");
 const { HttpError } = require("../middleware/errors");
+const { requireAuth, requireAdmin } = require("../lib/auth");
 
 const router = express.Router();
 const bookInclude = {
@@ -91,6 +92,7 @@ router.get("/", async (req, res) => {
 
   const books = await prisma.book.findMany({
     where: {
+      isActive: true,
       ...(category && category !== "全部" ? { category } : {}),
       ...(search
         ? { OR: [{ title: { contains: search } }, { author: { contains: search } }, { category: { contains: search } }] }
@@ -103,12 +105,12 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const book = await prisma.book.findUnique({ where: { id: readBookId(req.params.id) }, include: bookInclude });
+  const book = await prisma.book.findFirst({ where: { id: readBookId(req.params.id), isActive: true }, include: bookInclude });
   if (!book) throw new HttpError(404, "找不到这本书。", "BOOK_NOT_FOUND");
   res.json(toBookResponse(book));
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, requireAdmin, async (req, res) => {
   const input = bookInput(req.body);
   const book = await prisma.$transaction(async (tx) => {
     const created = await tx.book.create({
@@ -131,12 +133,12 @@ router.post("/", async (req, res) => {
   res.status(201).json(toBookResponse(book));
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireAuth, requireAdmin, async (req, res) => {
   const id = readBookId(req.params.id);
   const input = bookInput(req.body);
   const updated = await prisma.$transaction(async (tx) => {
     const current = await tx.book.findUnique({ where: { id }, include: { copies: { orderBy: { code: "desc" } } } });
-    if (!current) throw new HttpError(404, "找不到要修改的图书。", "BOOK_NOT_FOUND");
+    if (!current || !current.isActive) throw new HttpError(404, "找不到要修改的图书。", "BOOK_NOT_FOUND");
     const activeCopies = current.copies.filter((copy) => copy.isActive);
     const borrowedCount = activeCopies.filter((copy) => copy.status === "BORROWED").length;
     if (input.stock < borrowedCount) {
@@ -175,10 +177,10 @@ router.put("/:id", async (req, res) => {
   res.json(toBookResponse(updated));
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
   const id = readBookId(req.params.id);
-  const book = await prisma.book.findUnique({ where: { id }, include: { _count: { select: { copies: true } } } });
-  if (!book) throw new HttpError(404, "找不到要删除的图书。", "BOOK_NOT_FOUND");
+  const book = await prisma.book.findUnique({ where: { id } });
+  if (!book || !book.isActive) throw new HttpError(404, "找不到要删除的图书。", "BOOK_NOT_FOUND");
   const historyCount = await prisma.borrowRecord.count({ where: { bookCopy: { bookId: id } } });
   if (historyCount > 0) throw new HttpError(409, "这本书已有借阅历史，不能删除，以免影响记录。", "BOOK_HAS_HISTORY");
   await prisma.book.delete({ where: { id } });

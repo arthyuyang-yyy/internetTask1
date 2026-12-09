@@ -1,3 +1,5 @@
+import { getToken } from "./auth.js";
+
 async function send(path, { method = "GET", body, params } = {}) {
   const query = new URLSearchParams();
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -9,7 +11,10 @@ async function send(path, { method = "GET", body, params } = {}) {
   try {
     response = await fetch(url, {
       method,
-      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      headers: {
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(10000),
     });
@@ -20,7 +25,11 @@ async function send(path, { method = "GET", body, params } = {}) {
 
   const text = await response.text();
   const data = text ? JSON.parse(text) : null;
-  if (!response.ok) throw new Error(data?.error?.message || `请求失败（${response.status}）。`);
+  if (!response.ok) {
+    const error = new Error(data?.error?.message || `请求失败（${response.status}）。`);
+    error.status = response.status;
+    throw error;
+  }
   return { data };
 }
 

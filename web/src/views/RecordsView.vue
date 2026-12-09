@@ -4,6 +4,7 @@ import { RouterLink } from "vue-router";
 import { getBooks } from "../api/books.js";
 import { getBorrowings, returnBook } from "../api/borrowings.js";
 import styles from "./RecordsView.module.css";
+import { currentUser } from "../api/auth.js";
 
 const message = ref("");
 const loading = ref(true);
@@ -25,7 +26,12 @@ onMounted(async () => {
 const records = computed(() =>
   loans.value.map((loan) => ({
     ...loan,
-    book: books.value.find((book) => book.id === loan.bookId),
+    book: books.value.find((book) => book.id === loan.bookId) || {
+      title: loan.bookTitle || "图书资料不存在",
+      author: loan.bookAuthor || "",
+      color: "sand",
+      mark: "CLASS LIBRARY",
+    },
   })),
 );
 
@@ -58,16 +64,16 @@ async function handleReturn(record) {
       </RouterLink>
       <nav :class="styles.nav" aria-label="主导航">
         <RouterLink :to="{ name: 'home' }">图书目录</RouterLink>
-        <RouterLink :class="styles.navActive" :to="{ name: 'records' }">我的借阅</RouterLink>
-        <RouterLink :to="{ name: 'manage-books' }">图书管理</RouterLink>
+        <RouterLink :class="styles.navActive" :to="{ name: 'records' }">{{ currentUser?.role === 'ADMIN' ? "全体借阅" : "我的借阅" }}</RouterLink>
+        <RouterLink v-if="currentUser?.role === 'ADMIN'" :to="{ name: 'manage-books' }">图书管理</RouterLink>
       </nav>
       <RouterLink :class="styles.backLink" :to="{ name: 'home' }">← 返回图书目录</RouterLink>
     </header>
 
     <section :class="styles.content">
       <p :class="styles.eyebrow">BORROWING HISTORY</p>
-      <h1>我的借阅</h1>
-      <p :class="styles.intro">在这里查看借阅状态，也可以登记归还。当前使用演示读者账号，尚未实现登录和个人账号隔离。</p>
+      <h1>{{ currentUser?.role === 'ADMIN' ? "全体借阅记录" : "我的借阅" }}</h1>
+      <p :class="styles.intro">{{ currentUser?.role === 'ADMIN' ? "查看所有学生的借阅和归还情况。" : `学号 ${currentUser?.studentId} 的借阅记录；可以在这里登记归还。` }}</p>
 
       <p v-if="message" :class="styles.message" role="status">{{ message }}</p>
 
@@ -86,7 +92,10 @@ async function handleReturn(record) {
           </div>
           <div :class="styles.recordInfo">
             <h2>{{ record.book?.title || "图书资料不存在" }}</h2>
-            <p>{{ record.book?.author }} · 馆藏编号 {{ record.copyCode }}</p>
+            <p>
+              <template v-if="currentUser?.role === 'ADMIN'">学号 {{ record.studentId }} · </template>
+              {{ record.book?.author }} · 馆藏编号 {{ record.copyCode }}
+            </p>
             <dl>
               <div><dt>借阅时间</dt><dd>{{ formatTime(record.borrowedAt) }}</dd></div>
               <div><dt>当前状态</dt><dd>{{ record.returnedAt ? "已归还" : "借阅中" }}</dd></div>
@@ -94,7 +103,7 @@ async function handleReturn(record) {
             </dl>
           </div>
           <button
-            v-if="!record.returnedAt && record.book"
+            v-if="!record.returnedAt && record.book && (currentUser?.role !== 'ADMIN' || record.studentId === currentUser?.studentId)"
             :class="styles.returnButton"
             type="button"
             :disabled="Boolean(busyRecordId)"
@@ -102,7 +111,7 @@ async function handleReturn(record) {
           >
             {{ busyRecordId === record.id ? "正在处理…" : "归还图书" }}
           </button>
-          <span v-else :class="styles.returnedLabel">已完成</span>
+          <span v-else :class="styles.returnedLabel">{{ record.returnedAt ? "已完成" : "借阅中" }}</span>
         </article>
       </div>
 

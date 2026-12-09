@@ -69,6 +69,24 @@
   font-size: 19px;
 }
 
+.accountActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #77766f;
+  font-size: 14px;
+}
+
+.accountActions button {
+  padding: 7px 11px;
+  border: 1px solid #d9ddd3;
+  border-radius: 4px;
+  color: #536b57;
+  background: #fffefa;
+  cursor: pointer;
+  font: inherit;
+}
+
 .hero {
   min-height: 424px;
   display: grid;
@@ -680,6 +698,16 @@
     display: none;
   }
 
+  .accountActions .readerLink {
+    display: flex;
+    font-size: 13px;
+  }
+
+  .accountActions {
+    gap: 7px;
+    font-size: 12px;
+  }
+
   .hero {
     display: block;
     padding: 39px 22px 0;
@@ -774,4 +802,5 @@
     gap: 12px;
     font-size: 12px;
   }
+
 }

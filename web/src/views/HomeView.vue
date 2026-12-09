@@ -5,6 +5,7 @@ import { getAvailableCount, getBooks } from "../api/books.js";
 import BookCard from "../components/BookCard.vue";
 import CatalogFilters from "../components/CatalogFilters.vue";
 import styles from "./HomeView.module.css";
+import { currentUser, logout } from "../api/auth.js";
 
 // 分类选项与当前演示书目保持一致。
 const books = ref([]);
@@ -13,6 +14,7 @@ const loadError = ref("");
 const categories = computed(() => ["全部", ...new Set(books.value.map((book) => book.category))]);
 const route = useRoute();
 const router = useRouter();
+const user = currentUser;
 const query = ref(typeof route.query.keyword === "string" ? route.query.keyword : "");
 const category = ref(typeof route.query.category === "string" ? route.query.category : "全部");
 const status = ref(["all", "available", "borrowed"].includes(route.query.status) ? route.query.status : "all");
@@ -52,6 +54,11 @@ function changeCategory(value) {
 function changeStatus(value) {
   status.value = value;
   updateRouteQuery();
+}
+
+function signOut() {
+  logout();
+  router.push({ name: "home" });
 }
 
 // URL 查询参数变化时（包括前进/后退）同步输入框和筛选按钮。
@@ -103,12 +110,18 @@ const visibleBooks = computed(() => {
 
       <nav :class="styles.nav" aria-label="主导航">
         <RouterLink :class="styles.navActive" :to="{ name: 'home', hash: '#catalog', query: route.query }">图书目录</RouterLink>
-        <a href="#about">关于书架</a>
-        <RouterLink :to="{ name: 'records' }">我的借阅</RouterLink>
-        <RouterLink :to="{ name: 'manage-books' }">图书管理</RouterLink>
+        <a href="#catalog">关于书架</a>
+        <RouterLink v-if="user" :to="{ name: 'records' }">{{ user.role === 'ADMIN' ? '全体借阅' : '我的借阅' }}</RouterLink>
+        <RouterLink v-if="user?.role === 'ADMIN'" :to="{ name: 'manage-books' }">图书管理</RouterLink>
       </nav>
 
-      <RouterLink :class="styles.readerLink" :to="{ name: 'records' }">借阅记录 <span>↗</span></RouterLink>
+      <div :class="styles.accountActions">
+        <template v-if="user">
+          <span>{{ user.role === 'ADMIN' ? '管理员' : user.studentId }}</span>
+          <button type="button" @click="signOut">退出</button>
+        </template>
+        <RouterLink v-else :class="styles.readerLink" :to="{ name: 'login' }">登录 / 注册 <span>↗</span></RouterLink>
+      </div>
     </header>
 
     <section :class="styles.hero" id="top">
@@ -175,7 +188,7 @@ const visibleBooks = computed(() => {
       </div>
     </section>
 
-    <footer :class="styles.footer" id="about">
+    <footer :class="styles.footer">
       <span>班级共享书架</span>
       <span>让好书在同学之间流动</span>
     </footer>

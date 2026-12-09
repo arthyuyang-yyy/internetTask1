@@ -1,21 +1,17 @@
 const express = require("express");
 const prisma = require("../db/prisma");
 const { HttpError } = require("../middleware/errors");
+const { requireAuth } = require("../lib/auth");
 
 const router = express.Router();
-const demoUsername = "demo-reader";
-
-async function getDemoUser() {
-  const user = await prisma.user.findUnique({ where: { username: demoUsername } });
-  if (!user) throw new HttpError(503, "演示用户尚未初始化，请先运行数据库初始化命令。", "DATABASE_NOT_SEEDED");
-  return user;
-}
-
 function toRecordResponse(record) {
   return {
     id: record.id,
     userId: record.userId,
+    studentId: record.user?.username,
     bookId: record.bookCopy.bookId,
+    bookTitle: record.bookCopy.book?.title,
+    bookAuthor: record.bookCopy.book?.author,
     copyCode: record.bookCopy.code,
     borrowedAt: record.borrowedAt,
     returnedAt: record.returnedAt,
@@ -27,7 +23,7 @@ async function returnRecord(id, userId) {
   return prisma.$transaction(async (tx) => {
     const record = await tx.borrowRecord.findFirst({
       where: { id, userId },
-      include: { bookCopy: { include: { book: true } } },
+      include: { bookCopy: { include: { book: true } }, user: true },
     });
     if (!record) throw new HttpError(404, "找不到这条借阅记录。", "RECORD_NOT_FOUND");
     if (record.status !== "BORROWED" || record.returnedAt) {
@@ -52,27 +48,25 @@ async function returnRecord(id, userId) {
     });
     if (bookUpdate.count !== 1) throw new HttpError(409, "库存状态异常，归还未完成。", "STOCK_STATE_CONFLICT");
 
-    return tx.borrowRecord.findUnique({ where: { id }, include: { bookCopy: true } });
+    return tx.borrowRecord.findUnique({ where: { id }, include: { bookCopy: { include: { book: true } }, user: true } });
   });
 }
 
-router.get("/", async (req, res) => {
-  const user = await getDemoUser();
+router.get("/", requireAuth, async (req, res) => {
   const records = await prisma.borrowRecord.findMany({
-    where: { userId: user.id },
-    include: { bookCopy: true },
+    ...(req.user.role === "ADMIN" ? {} : { where: { userId: req.user.id } }),
+    include: { bookCopy: { include: { book: true } }, user: true },
     orderBy: { borrowedAt: "desc" },
   });
   res.json(records.map(toRecordResponse));
 });
 
-router.post("/:id/return", async (req, res) => {
-  const user = await getDemoUser();
+router.post("/:id/return", requireAuth, async (req, res) => {
   const id = req.params.id;
   if (!id || id.length > 100) throw new HttpError(400, "借阅记录编号无效。", "INVALID_ID");
 
-  const result = await returnRecord(id, user.id);
+  const result = await returnRecord(id, req.user.id);
   res.json(toRecordResponse(result));
 });
 
-module.exports = { router, getDemoUser, toRecordResponse, returnRecord };
+module.exports = { router, toRecordResponse, returnRecord };

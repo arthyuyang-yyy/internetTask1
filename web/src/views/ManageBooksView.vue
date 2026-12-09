@@ -126,7 +126,7 @@ async function removeBook(book) {
       </p>
       <h1>图书管理</h1>
       <p class="manage-intro">
-        维护数据库中的图书信息。当前使用演示账号，尚未设置管理员权限。
+        维护数据库中的图书信息。此页面仅管理员可以访问。
       </p>
 
       <p

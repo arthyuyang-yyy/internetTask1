@@ -1,6 +1,7 @@
 const { PrismaClient } = require("@prisma/client");
 const { PrismaBetterSqlite3 } = require("@prisma/adapter-better-sqlite3");
 const initialBooks = require("../../shared/initial-books.json");
+const { hashPassword } = require("../src/lib/auth");
 
 const adapter = new PrismaBetterSqlite3({
   url: process.env.DATABASE_URL || "file:./prisma/dev.db",
@@ -8,38 +9,48 @@ const adapter = new PrismaBetterSqlite3({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const demoUser = await prisma.user.upsert({
-    where: { username: "demo-reader" },
-    create: { username: "demo-reader" },
-    update: {},
-  });
+  let demoUser = await prisma.user.findUnique({ where: { username: "demo-reader" } });
+  if (!demoUser) {
+    demoUser = await prisma.user.create({
+      data: { username: "demo-reader", passwordHash: await hashPassword("reader123"), role: "STUDENT" },
+    });
+  } else if (!demoUser.passwordHash) {
+    demoUser = await prisma.user.update({
+      where: { id: demoUser.id },
+      data: { passwordHash: await hashPassword("reader123") },
+    });
+  }
 
   for (const sourceBook of initialBooks) {
     const totalStock = sourceBook.copies.length;
     const availableStock = sourceBook.copies.filter((copy) => copy.status === "available").length;
-    const book = await prisma.book.upsert({
-      where: { id: sourceBook.id },
-      create: {
-        id: sourceBook.id,
-        title: sourceBook.title,
-        author: sourceBook.author,
-        category: sourceBook.category,
-        color: sourceBook.color,
-        mark: sourceBook.mark,
-        summary: sourceBook.summary,
-        description: sourceBook.description,
-        totalStock,
-        availableStock,
-      },
-      // 重复运行时不覆盖用户后来编辑的书目和库存。
-      update: {},
+    let book = await prisma.book.findFirst({
+      where: { title: sourceBook.title, isActive: true },
     });
+    if (!book) {
+      const idInUse = await prisma.book.findUnique({ where: { id: sourceBook.id } });
+      book = await prisma.book.create({
+        data: {
+          ...(idInUse ? {} : { id: sourceBook.id }),
+          title: sourceBook.title,
+          author: sourceBook.author,
+          category: sourceBook.category,
+          color: sourceBook.color,
+          mark: sourceBook.mark,
+          summary: sourceBook.summary,
+          description: sourceBook.description,
+          totalStock,
+          availableStock,
+        },
+      });
+    }
 
-    for (const sourceCopy of sourceBook.copies) {
+    for (const [copyIndex, sourceCopy] of sourceBook.copies.entries()) {
+      const code = `BK-${String(book.id).padStart(3, "0")}-${String(copyIndex + 1).padStart(2, "0")}`;
       const copy = await prisma.bookCopy.upsert({
-        where: { code: sourceCopy.code },
+        where: { code },
         create: {
-          code: sourceCopy.code,
+          code,
           location: sourceCopy.location,
           status: sourceCopy.status === "borrowed" ? "BORROWED" : "AVAILABLE",
           bookId: book.id,
@@ -50,9 +61,9 @@ async function main() {
 
       if (sourceCopy.status === "borrowed") {
         await prisma.borrowRecord.upsert({
-          where: { id: `seed-${sourceCopy.code}` },
+          where: { id: `seed-${code}` },
           create: {
-            id: `seed-${sourceCopy.code}`,
+            id: `seed-${code}`,
             userId: demoUser.id,
             bookCopyId: copy.id,
             status: "BORROWED",
@@ -64,7 +75,7 @@ async function main() {
     }
   }
 
-  console.log(`初始化完成：${initialBooks.length} 种图书，演示账号 ${demoUser.username}。`);
+  console.log(`初始化完成：${initialBooks.length} 种图书，种子借阅用户 ${demoUser.username}。新用户可通过学号注册。`);
 }
 
 main()

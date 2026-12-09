@@ -1,61 +1,642 @@
 [
   {
-    "id": 1,
-    "title": "人类简史",
-    "author": "尤瓦尔·赫拉利",
-    "category": "社科",
+    "id": 5,
+    "title": "斗破苍穹",
+    "author": "天蚕土豆",
+    "category": "玄幻",
     "color": "sand",
-    "mark": "YUVAL NOAH HARARI",
-    "summary": "从认知革命、农业革命到科学革命，重新观察人类如何走到今天。",
-    "description": "这本书以宏观的历史视角梳理人类社会的发展，讨论合作、制度、信仰与技术如何改变人类生活。适合希望从更大尺度理解历史与社会的读者。",
+    "mark": "BATTLE THROUGH THE HEAVENS",
+    "summary": "少年萧炎在斗气大陆重新踏上修炼之路，追寻家族变故背后的真相。",
+    "description": "以斗气修炼为主线，讲述萧炎从低谷中成长、结识伙伴并逐步面对强敌的故事。",
     "copies": [
-      { "code": "BK-001-01", "location": "A架·社科区", "status": "available" },
-      { "code": "BK-001-02", "location": "A架·社科区", "status": "available" },
-      { "code": "BK-001-03", "location": "A架·社科区", "status": "borrowed" }
+      {
+        "code": "BK-005-01",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-005-02",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-005-03",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-005-04",
+        "location": "A架·玄幻区",
+        "status": "available"
+      }
     ]
   },
   {
-    "id": 2,
-    "title": "你当像鸟飞往你的山",
-    "author": "塔拉·韦斯特弗",
-    "category": "文学",
+    "id": 6,
+    "title": "斗罗大陆",
+    "author": "唐家三少",
+    "category": "玄幻",
     "color": "blue",
-    "mark": "EDUCATED",
-    "summary": "一段关于成长、教育与寻找自我的真实经历。",
-    "description": "作者回忆自己从偏远山地家庭走向大学课堂的经历，也记录了教育如何拓展一个人的选择。书中涉及家庭关系、个人记忆与自我认同。",
+    "mark": "SOUL LAND",
+    "summary": "唐三来到以武魂为力量根基的世界，开启新的修炼与冒险。",
+    "description": "作品围绕武魂、魂环和团队成长展开，描绘少年们在学院与大陆历练中建立羁绊、迎接挑战。",
     "copies": [
-      { "code": "BK-002-01", "location": "B架·文学区", "status": "available" },
-      { "code": "BK-002-02", "location": "B架·文学区", "status": "borrowed" }
+      {
+        "code": "BK-006-01",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-006-02",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-006-03",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-006-04",
+        "location": "A架·玄幻区",
+        "status": "available"
+      }
     ]
   },
   {
-    "id": 3,
-    "title": "也许你该找个人聊聊",
-    "author": "洛莉·戈特利布",
-    "category": "心理",
+    "id": 7,
+    "title": "完美世界",
+    "author": "辰东",
+    "category": "玄幻",
     "color": "green",
-    "mark": "MAYBE YOU SHOULD TALK TO SOMEONE",
-    "summary": "心理治疗师从咨询室内外的故事出发，谈理解自己与他人。",
-    "description": "作者同时以心理治疗师和来访者的身份讲述咨询经历。书中通过多个具体故事，呈现人们如何面对失落、关系变化与生活转折。",
+    "mark": "PERFECT WORLD",
+    "summary": "石昊从大荒走出，在恢宏的修炼世界中追寻自身来路与大道。",
+    "description": "故事以大荒部族为起点，逐步展开上古遗迹、诸天争锋与个人成长，具有鲜明的东方神话气质。",
     "copies": [
-      { "code": "BK-003-01", "location": "C架·心理区", "status": "borrowed" },
-      { "code": "BK-003-02", "location": "C架·心理区", "status": "borrowed" }
+      {
+        "code": "BK-007-01",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-007-02",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-007-03",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-007-04",
+        "location": "A架·玄幻区",
+        "status": "available"
+      }
     ]
   },
   {
-    "id": 4,
-    "title": "程序是怎样跑起来的",
-    "author": "矢泽久雄",
-    "category": "计算机",
+    "id": 8,
+    "title": "遮天",
+    "author": "辰东",
+    "category": "玄幻",
     "color": "coral",
-    "mark": "HOW COMPUTERS WORK",
-    "summary": "从计算机内部结构出发，逐步解释程序执行时发生的事情。",
-    "description": "本书用循序渐进的方式介绍计算机如何表示数据、执行指令以及运行程序。适合刚接触计算机基础知识的读者作为入门读物。",
+    "mark": "SHROUDING THE HEAVENS",
+    "summary": "一次同学聚会后的奇异旅程，将叶凡带入广阔而神秘的修行世界。",
+    "description": "从九龙拉棺的旅程出发，作品铺陈古老星域、修行传承与群像命运，构建层层展开的宇宙舞台。",
     "copies": [
-      { "code": "BK-004-01", "location": "D架·计算机区", "status": "available" },
-      { "code": "BK-004-02", "location": "D架·计算机区", "status": "available" },
-      { "code": "BK-004-03", "location": "D架·计算机区", "status": "available" },
-      { "code": "BK-004-04", "location": "D架·计算机区", "status": "borrowed" }
+      {
+        "code": "BK-008-01",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-008-02",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-008-03",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-008-04",
+        "location": "A架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "仙逆",
+    "author": "耳根",
+    "category": "仙侠玄幻",
+    "color": "sand",
+    "mark": "RENEGADE IMMORTAL",
+    "summary": "平凡少年王林踏入修仙之路，在艰难求索中坚持自己的道。",
+    "description": "作品以王林的修行经历为主线，描写他在宗门、秘境与漫长岁月中的抉择、磨炼和成长。",
+    "copies": [
+      {
+        "code": "BK-009-01",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-009-02",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-009-03",
+        "location": "A架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-009-04",
+        "location": "A架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "凡人修仙传",
+    "author": "忘语",
+    "category": "仙侠玄幻",
+    "color": "blue",
+    "mark": "A RECORD OF A MORTAL’S JOURNEY",
+    "summary": "资质平常的韩立凭谨慎与努力，在修仙世界中一步步前行。",
+    "description": "故事从山村少年进入修仙门派开始，强调资源、机缘与个人选择，展现一个普通修士漫长而细致的求道历程。",
+    "copies": [
+      {
+        "code": "BK-010-01",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-010-02",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-010-03",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-010-04",
+        "location": "B架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "诛仙",
+    "author": "萧鼎",
+    "category": "仙侠玄幻",
+    "color": "green",
+    "mark": "ZHU XIAN",
+    "summary": "张小凡身处正邪与情义交错的世界，经历成长、选择与离别。",
+    "description": "作品融合门派修行、奇幻法宝与人物情感，围绕张小凡的经历展开，塑造了广为人知的仙侠故事。",
+    "copies": [
+      {
+        "code": "BK-011-01",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-011-02",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-011-03",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-011-04",
+        "location": "B架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "神墓",
+    "author": "辰东",
+    "category": "玄幻",
+    "color": "coral",
+    "mark": "TOMB OF THE GODS",
+    "summary": "沉睡万载后醒来的辰南，在追寻身世的旅途中揭开神魔世界的秘密。",
+    "description": "作品以复活与寻人为开端，串联神魔传说、远古历史和跨越时代的冒险，世界观宏大。",
+    "copies": [
+      {
+        "code": "BK-012-01",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-012-02",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-012-03",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-012-04",
+        "location": "B架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "大主宰",
+    "author": "天蚕土豆",
+    "category": "玄幻",
+    "color": "sand",
+    "mark": "THE GREAT RULER",
+    "summary": "牧尘从北灵境出发，在灵力修炼与大陆历练中不断成长。",
+    "description": "作品延续热血成长路线，以灵院修炼、伙伴协作和强者争锋构成主线，描绘少年逐步走向更大舞台。",
+    "copies": [
+      {
+        "code": "BK-013-01",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-013-02",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-013-03",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-013-04",
+        "location": "B架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "武动乾坤",
+    "author": "天蚕土豆",
+    "category": "玄幻",
+    "color": "blue",
+    "mark": "WU DONG QIAN KUN",
+    "summary": "林动从家族少年起步，借助机缘与坚持踏上武道修炼之路。",
+    "description": "作品围绕武道、符师与远古传承展开，讲述林动在家族、宗派和大陆历练中不断突破的故事。",
+    "copies": [
+      {
+        "code": "BK-014-01",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-014-02",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-014-03",
+        "location": "B架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-014-04",
+        "location": "B架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "圣墟",
+    "author": "辰东",
+    "category": "玄幻",
+    "color": "green",
+    "mark": "THE SACRED RUINS",
+    "summary": "天地异变之后，楚风在新旧文明交错的世界中探索进化与秘境。",
+    "description": "故事以世界复苏为背景，将城市生活、异变生灵和古老传承连接起来，逐步展开新的修炼秩序。",
+    "copies": [
+      {
+        "code": "BK-015-01",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-015-02",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-015-03",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-015-04",
+        "location": "C架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "一念永恒",
+    "author": "耳根",
+    "category": "仙侠玄幻",
+    "color": "coral",
+    "mark": "A WILL ETERNAL",
+    "summary": "白小纯因求长生进入修仙门派，在一连串奇遇中踏上修行路。",
+    "description": "作品以轻松幽默的笔调描写白小纯的门派生活、伙伴关系和修行成长，在诙谐之外铺开仙侠世界。",
+    "copies": [
+      {
+        "code": "BK-016-01",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-016-02",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-016-03",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-016-04",
+        "location": "C架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "title": "牧神记",
+    "author": "宅猪",
+    "category": "玄幻",
+    "color": "sand",
+    "mark": "TALES OF HERDING GODS",
+    "summary": "大墟少年秦牧走出村落，探索神通、文明与自身命运。",
+    "description": "作品从大墟与残老村的独特设定展开，将神话意象、修炼体系和文明兴衰融入秦牧的成长旅程。",
+    "copies": [
+      {
+        "code": "BK-017-01",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-017-02",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-017-03",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-017-04",
+        "location": "C架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "吞噬星空",
+    "author": "我吃西红柿",
+    "category": "科幻玄幻",
+    "color": "blue",
+    "mark": "SWALLOWED STAR",
+    "summary": "灾变后的地球上，罗峰在武者道路与星际探索中不断成长。",
+    "description": "作品融合末世生存、武者修炼与宇宙文明，讲述主角从地球走向星空、面对更广阔世界的历程。",
+    "copies": [
+      {
+        "code": "BK-018-01",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-018-02",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-018-03",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-018-04",
+        "location": "C架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "title": "全职法师",
+    "author": "乱",
+    "category": "奇幻玄幻",
+    "color": "green",
+    "mark": "QUANZHI FASHI",
+    "summary": "莫凡进入魔法世界，以多系魔法能力迎接校园与城市中的挑战。",
+    "description": "故事采用现代城市与魔法体系结合的设定，围绕学校历练、妖魔危机和团队成长展开。",
+    "copies": [
+      {
+        "code": "BK-019-01",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-019-02",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-019-03",
+        "location": "C架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-019-04",
+        "location": "C架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "title": "诡秘之主",
+    "author": "爱潜水的乌贼",
+    "category": "奇幻玄幻",
+    "color": "coral",
+    "mark": "LORD OF THE MYSTERIES",
+    "summary": "克莱恩来到蒸汽与神秘力量并存的世界，循着线索探索非凡途径。",
+    "description": "作品融合维多利亚风格、秘密组织与超凡序列，以层层递进的调查和世界谜团构成独特奇幻冒险。",
+    "copies": [
+      {
+        "code": "BK-020-01",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-020-02",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-020-03",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-020-04",
+        "location": "D架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "title": "大奉打更人",
+    "author": "卖报小郎君",
+    "category": "玄幻",
+    "color": "sand",
+    "mark": "NIGHTWATCHER",
+    "summary": "许七安穿越到大奉王朝，凭借现代思维卷入奇案与超凡世界。",
+    "description": "作品把探案、朝堂、武道和奇幻设定结合起来，以案件推动主线，也穿插轻松鲜活的人物互动。",
+    "copies": [
+      {
+        "code": "BK-021-01",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-021-02",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-021-03",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-021-04",
+        "location": "D架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "title": "将夜",
+    "author": "猫腻",
+    "category": "玄幻",
+    "color": "blue",
+    "mark": "EVER NIGHT",
+    "summary": "边城少年宁缺在动荡世道中成长，寻找身世并走向修行世界。",
+    "description": "作品融合王朝风云、书院求学与修行冒险，以宁缺和伙伴们的经历探讨选择、信念与命运。",
+    "copies": [
+      {
+        "code": "BK-022-01",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-022-02",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-022-03",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-022-04",
+        "location": "D架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "title": "元尊",
+    "author": "天蚕土豆",
+    "category": "玄幻",
+    "color": "green",
+    "mark": "YUAN ZUN",
+    "summary": "周元为夺回失去的机缘踏上修炼之途，在困境中重塑自身力量。",
+    "description": "作品围绕源气修炼与王朝背景展开，描写周元在学院、宗门和大陆历练中的成长与竞争。",
+    "copies": [
+      {
+        "code": "BK-023-01",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-023-02",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-023-03",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-023-04",
+        "location": "D架·玄幻区",
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "title": "我欲封天",
+    "author": "耳根",
+    "category": "仙侠玄幻",
+    "color": "coral",
+    "mark": "I SHALL SEAL THE HEAVENS",
+    "summary": "孟浩在修真世界中历经宗门与天地磨炼，追寻属于自己的大道。",
+    "description": "作品以孟浩的修行经历串联宗门、秘境和天地变迁，兼有热血冒险与鲜明幽默感。",
+    "copies": [
+      {
+        "code": "BK-024-01",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-024-02",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-024-03",
+        "location": "D架·玄幻区",
+        "status": "available"
+      },
+      {
+        "code": "BK-024-04",
+        "location": "D架·玄幻区",
+        "status": "available"
+      }
     ]
   }
 ]
