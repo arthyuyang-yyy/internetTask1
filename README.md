@@ -63,38 +63,9 @@ npm.cmd run db:promote-admin -- <已注册学号>
 
 Cloudflare 使用另一份数据库和账号。部署、迁移、配置管理员的步骤见 [`cloudflare/README.md`](cloudflare/README.md)。修改网页或 Worker 后，在 `cloudflare` 目录运行 `npm.cmd run deploy`。
 
-## 推送到 GitHub
+## 数据与密钥
 
-在项目根目录打开 PowerShell。先检查工作区和将要提交的文件：
-
-```powershell
-cd D:\Internet教程\作业一\internet
-git status --short
-git add .
-git diff --cached --name-only
-```
-
-检查列表里只包含要提交的代码、迁移和文档，再提交并推送到 `main`：
-
-```powershell
-git commit -m "feat: update library features"
-git push origin main
-```
-
-本项目已经设置 `origin` 远程仓库和 `main` 分支。如果是首次给某分支设置上游，使用 `git push -u origin main`。
-
-### 确认没有把数据库或密钥提交
-
-`.gitignore` 已排除 `*.db`、`*.sqlite`、`.env`、`node_modules` 和 Cloudflare 本地变量。当前 Git 跟踪列表中没有数据库文件。推送前可以再检查：
-
-```powershell
-git check-ignore -v server\prisma\dev.db server\.env cloudflare\.dev.vars
-git ls-files | Select-String -Pattern '\.(db|sqlite|sqlite3)$'
-```
-
-第一条应显示这些本地文件被哪条忽略规则排除；第二条应没有输出。数据库结构和迁移脚本属于项目代码，需要提交；本机数据库文件、线上 D1 数据和密钥不需要上传。若数据库文件曾经被 Git 跟踪，仅添加 `.gitignore` 不会自动移除它；目前这个仓库没有该问题。
-
-如果 `git push` 提示远程有新提交，先运行 `git pull --rebase origin main`，解决可能的冲突后再推送。GitHub 登录时按终端提示在浏览器完成授权即可，不要把密码或 Token 发到聊天里。
+本机 SQLite 与 Cloudflare D1 相互独立，账号、书目和借阅记录不会自动同步。数据库结构和迁移脚本属于项目代码；本机数据库文件、`.env`、Cloudflare 本地变量和密钥不应纳入版本库。项目的 `.gitignore` 已排除这些本地文件。
 
 ## 项目目录
 
