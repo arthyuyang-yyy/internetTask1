@@ -298,6 +298,11 @@
   font-weight: 600;
 }
 
+.copies li .copyBorrower {
+  color: #536b57;
+  font-size: 12px;
+}
+
 .copies li div span {
   color: #99968b;
   font-size: 13px;

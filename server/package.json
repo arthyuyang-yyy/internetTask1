@@ -4,6 +4,8 @@
   "description": "",
   "main": "src/index.js",
   "scripts": {
+    "test:flows": "node scripts/check-flows.cjs --worker-sqlite",
+    "test:workerd": "node scripts/check-flows.cjs",
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "db:generate": "prisma7 generate",

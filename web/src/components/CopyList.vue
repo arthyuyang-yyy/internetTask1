@@ -4,6 +4,7 @@ import styles from "../views/BookDetailView.module.css";
 defineProps({
   copies: { type: Array, required: true },
   myBorrowedCodes: { type: Array, default: () => [] },
+  borrowerByCopy: { type: Object, default: () => ({}) },
   disabled: { type: Boolean, default: false },
 });
 
@@ -16,6 +17,9 @@ const emit = defineEmits(["borrow", "return"]);
       <div>
         <strong>{{ copy.code }}</strong>
         <span>{{ copy.location }}</span>
+        <small v-if="borrowerByCopy[copy.code]" :class="styles.copyBorrower">
+          借阅人：{{ borrowerByCopy[copy.code] }}
+        </small>
       </div>
       <div :class="styles.copyActions">
         <span :class="copy.status === 'available' ? styles.copyAvailable : styles.copyBorrowed">

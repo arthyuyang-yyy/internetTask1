@@ -19,17 +19,23 @@ const availableCount = computed(() => (book.value ? getAvailableCount(book.value
 const borrowedCount = computed(() => book.value?.copies.filter((copy) => copy.status === "borrowed").length || 0);
 const actionMessage = ref("");
 const myBorrowedCodes = ref([]);
+const borrowerByCopy = ref({});
 
 async function refreshMyBorrowings() {
   if (!user.value) {
     myBorrowedCodes.value = [];
+    borrowerByCopy.value = {};
     return;
   }
   try {
     const records = await getBorrowings();
-    myBorrowedCodes.value = records.filter((record) => !record.returnedAt).map((record) => record.copyCode);
+    myBorrowedCodes.value = records.filter((record) => !record.returnedAt && record.studentId === user.value?.studentId).map((record) => record.copyCode);
+    borrowerByCopy.value = user.value?.role === "ADMIN"
+      ? Object.fromEntries(records.filter((record) => !record.returnedAt).map((record) => [record.copyCode, record.studentId]))
+      : {};
   } catch {
     myBorrowedCodes.value = [];
+    borrowerByCopy.value = {};
   }
 }
 
@@ -75,7 +81,7 @@ async function handleReturn(copyCode) {
   busy.value = true;
   try {
     const records = await getBorrowings();
-    const activeLoan = records.find((item) => item.bookId === book.value.id && item.copyCode === copyCode && !item.returnedAt);
+    const activeLoan = records.find((item) => item.bookId === book.value.id && item.copyCode === copyCode && !item.returnedAt && item.studentId === user.value?.studentId);
     if (!activeLoan) throw new Error("该副本当前没有未归还记录。");
     await returnBook(activeLoan.id);
     actionMessage.value = `已登记归还 ${copyCode}，库存和记录已更新。`;
@@ -98,7 +104,7 @@ async function handleReturn(copyCode) {
         <span>班级共享书架</span>
       </RouterLink>
       <div :class="styles.headerLinks">
-        <RouterLink :class="styles.recordsLink" :to="{ name: 'records' }">我的借阅</RouterLink>
+        <RouterLink :class="styles.recordsLink" :to="{ name: 'records' }">{{ user?.role === 'ADMIN' ? '全体借阅' : '我的借阅' }}</RouterLink>
         <RouterLink :class="styles.backLink" :to="{ name: 'home', query: route.query }">← 返回图书目录</RouterLink>
       </div>
     </header>
@@ -155,6 +161,7 @@ async function handleReturn(copyCode) {
           v-else
           :copies="book.copies"
           :my-borrowed-codes="myBorrowedCodes"
+          :borrower-by-copy="borrowerByCopy"
           :disabled="busy"
           @borrow="handleBorrow"
           @return="handleReturn"

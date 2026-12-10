@@ -103,20 +103,24 @@ async function passwordDigest(password, salt, iterations = passwordIterations) {
 }
 
 async function hashPassword(password) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const digest = await passwordDigest(password, salt);
-  return `pbkdf2$${passwordIterations}$${bytesToBase64Url(salt)}$${bytesToBase64Url(digest)}`;
+  const salt = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)));
+  const digest = await passwordDigest(password, encoder.encode(salt));
+  return `pbkdf2$${passwordIterations}$${salt}$${bytesToBase64Url(digest)}`;
 }
 
 async function verifyPassword(password, encoded) {
   const [algorithm, iterationText, saltText, digestText] = String(encoded || "").split("$");
   if (algorithm !== "pbkdf2" || !/^\d+$/.test(iterationText || "") || !saltText || !digestText) return false;
-  const actual = await passwordDigest(password, base64UrlToBytes(saltText), Number(iterationText));
   const expected = base64UrlToBytes(digestText);
-  if (actual.length !== expected.length) return false;
-  let difference = 0;
-  for (let index = 0; index < actual.length; index += 1) difference |= actual[index] ^ expected[index];
-  return difference === 0;
+  // 与 Express 和种子账号统一使用盐字符串；兼容旧 Worker 的字节盐账号。
+  for (const salt of [encoder.encode(saltText), base64UrlToBytes(saltText)]) {
+    const actual = await passwordDigest(password, salt, Number(iterationText));
+    if (actual.length !== expected.length) continue;
+    let difference = 0;
+    for (let index = 0; index < actual.length; index += 1) difference |= actual[index] ^ expected[index];
+    if (difference === 0) return true;
+  }
+  return false;
 }
 
 async function jwtKey(env) {
@@ -179,7 +183,8 @@ async function returnRecord(db, id, userId) {
   try {
     const result = await db.prepare(`UPDATE "BorrowRecord" SET "status" = 'RETURNED', "returnedAt" = ?
       WHERE "id" = ? AND "userId" = ? AND "status" = 'BORROWED'`).bind(new Date().toISOString(), id, userId).run();
-    if (result.meta.changes !== 1) fail(409, "ALREADY_RETURNED", "这条借阅记录已被归还，请刷新页面。");
+    // D1 changes 包含触发器更新的副本和库存，成功时可能大于 1。
+    if (result.meta.changes === 0) fail(409, "ALREADY_RETURNED", "这条借阅记录已被归还，请刷新页面。");
   } catch (error) {
     if (String(error.message).includes("COPY_STATE_CONFLICT")) fail(409, "COPY_STATE_CONFLICT", "副本状态异常，归还未完成。");
     if (String(error.message).includes("STOCK_STATE_CONFLICT")) fail(409, "STOCK_STATE_CONFLICT", "库存状态异常，归还未完成。");
@@ -206,6 +211,8 @@ async function routeApi(request, env) {
     const password = typeof body?.password === "string" ? body.password : "";
     if (!/^[A-Za-z0-9_-]{3,32}$/.test(studentId)) fail(400, "INVALID_STUDENT_ID", "学号需为 3 到 32 位字母、数字或短横线。");
     if (password.length < 8 || password.length > 72) fail(400, "INVALID_PASSWORD", "密码长度需为 8 到 72 个字符。");
+    // 配置错误必须在创建账号前返回，避免注册失败却占用了学号。
+    await jwtKey(env);
     try {
       const created = await db.prepare('INSERT INTO "User" ("username","passwordHash","role") VALUES (?,?,\'STUDENT\')').bind(studentId, await hashPassword(password)).run();
       const user = { id: Number(created.meta.last_row_id), username: studentId, role: "STUDENT" };
@@ -265,7 +272,7 @@ async function routeApi(request, env) {
         SELECT ?, ?, c."id", 'BORROWED' FROM "BookCopy" c JOIN "Book" b ON b."id" = c."bookId"
       WHERE c."bookId" = ? AND c."isActive" = 1 AND c."status" = 'AVAILABLE' AND b."isActive" = 1 AND b."availableStock" > 0
         AND (? = '' OR c."code" = ?) ORDER BY c."code" ASC LIMIT 1`).bind(recordId, user.id, bookId, code, code).run();
-      if (inserted.meta.changes !== 1) fail(409, "OUT_OF_STOCK", code ? "该副本当前不可借。" : "当前没有可借副本。");
+      if (inserted.meta.changes === 0) fail(409, "OUT_OF_STOCK", code ? "该副本当前不可借。" : "当前没有可借副本。");
     } catch (error) {
       if (String(error.message).includes("OUT_OF_STOCK")) fail(409, "OUT_OF_STOCK", "当前没有可借副本。");
       if (String(error.message).includes("COPY_NOT_AVAILABLE")) fail(409, "COPY_ALREADY_BORROWED", "该副本已被借出，请刷新页面。");

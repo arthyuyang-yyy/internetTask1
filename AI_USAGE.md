@@ -37,7 +37,7 @@
 | web/src/App.vue、web/src/data/books.js、web/src/views/RecordsView.vue 及对应 CSS、web/src/router/index.js | 在根组件恢复并持久化共享图书和借阅数据；增加借阅记录页和 `/records` 路由；登记借阅/归还时间、保持库存同步，并让搜索与分类筛选同步到 URL 查询参数；保留详情页与首页样式 | 用户已学习 Vue 3 组件通信、watch、生命周期、localStorage/JSON 与 Vue Router，要求沿用已学内容，检查已有组件，不重复拆分，不加入数据库或状态管理库，并保留未提交的依赖文件改动 | AI 辅助实现；用户需运行、检查并理解代码后确认 |
 | web/src/api/*.js、web/src/data/books.js、web/src/views/ManageBooksView.vue、HomeView.vue、BookDetailView.vue、RecordsView.vue、web/src/router/index.js、README.md | 新增本地图书数据异步接口和图书管理页；支持新增、编辑、删除，校验书名/作者/库存，避免删除有借阅历史的书；为详情加载、借还和借阅记录补充状态提示与重复操作保护；整理 Axios 请求配置及未来 API 规划；通过 Node 脚本检查表单边界、借还、库存约束和 localStorage 恢复 | 用户完成 Vue 前端十四课，要求继续保留原视觉风格，使用 Promise/async/await 与 try/catch/finally，数据访问和页面展示适度分离；只使用浏览器本地演示数据，不实现真实后端、数据库或登录 | AI 辅助编写并执行检查；ESLint 与生产构建通过（ESLint 有格式类 warning）；浏览器本地页面核验因访问授权未获准而未执行，用户仍需运行、检查和理解后确认 |
 
-当前前端为 Vue 3 + Vite + Vue Router，包含图书目录、详情、借阅记录、图书管理和未找到页面。图书与借阅数据暂存于浏览器 `localStorage`；页面通过异步本地 API 读写，Axios 配置仅供后续接入服务端使用。此次开发涉及 Vue 响应式数据、计算属性、组件 props/emit、Vue Router、表单校验、Promise/async/await、try/catch/finally、localStorage 和 JSON。`npm.cmd run lint`、`npm.cmd run build` 和本地 API 数据逻辑脚本检查均通过；lint 留有格式类 warning。由于本地浏览器访问授权未获准，未完成浏览器内交互验收。没有实现登录、后端或数据库；接口文档是下一阶段规划。
+以上是前端演示阶段的历史记录：当时使用 Vue 3 + Vite + Vue Router 和浏览器 localStorage，尚无登录、后端或数据库。后续已接入真实 API 与数据库，并加入账号权限；当前状态以 README 和下方后续记录为准。
 
 ## 五、可解释性确认
 
@@ -64,3 +64,14 @@
 补充检查：在独立 SQLite 文件上执行初始迁移 SQL，并核对初始图书/副本/借阅数、借还数据事务及关闭后重新打开数据库后的数据，均通过。该检查没有运行 Prisma Client 或 Express HTTP 接口。后端 CLI 安装、Prisma generate/API 集成、npm audit 和本地 HTTP 页面检查因 npm registry DNS 或沙箱 socket 限制未能完成；README 中已记录具体结果。
 
 本阶段的项目代码包含 AI 辅助生成的内容。提交前应由本人阅读并理解 `server/src/routes/` 的请求处理与事务、`server/prisma/schema.prisma` 的外键关联、`server/prisma/seed.js` 的幂等初始化，以及 `web/src/api/` 的 HTTP 请求流程；需按课程要求如实申报 AI 使用并亲自运行验收。
+
+## 七、登录与借还排查（2026-12-10）
+
+- AI 阅读了 12 月 9 日新增的登录、权限、书目替换和迁移代码；这些代码已超出前述前端演示阶段。
+- 修复详情页将管理员看到的全体借阅当作本人借阅的问题；归还按钮和查找记录均按当前学号过滤。
+- 修复 Worker 将包含触发器修改的 D1 `meta.changes` 错当作单行计数的问题，避免借还成功却返回冲突错误。
+- 统一 Worker 新密码与本地后端的盐编码方式，兼容旧 Worker 字节盐密码，使种子演示账号可以通过密码校验。
+- 在 Worker 写入注册账号前检查 JWT 密钥配置，避免失败注册占用学号。
+- 新增 `server/scripts/check-flows.cjs`：Express HTTP 与 Node 中的 Worker 业务检查各通过 29 个接口断言，另通过缺少密钥无残留账号及旧密码兼容检查。使用独立临时数据库，不改真实借阅数据。
+- 前端 ESLint 错误检查及 Vite 生产构建通过；真实 workerd 启动失败，沙箱外重试与浏览器访问均未获授权。未完成页面点击及线上验收，未部署。
+- 文档已区分当前代码、历史开发阶段及待验收的线上状态。Git 完整性以实际暂存/提交状态为准，未自动提交或推送。
