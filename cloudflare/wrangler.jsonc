@@ -3,6 +3,9 @@
 	"name": "class-shared-books",
 	"main": "src/index.js",
 	"compatibility_date": "2026-12-07",
+	"secrets": {
+		"required": ["JWT_SECRET"]
+	},
 	"assets": {
 		"directory": "../web/dist",
 		"binding": "ASSETS",

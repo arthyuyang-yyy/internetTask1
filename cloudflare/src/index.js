@@ -82,7 +82,8 @@ async function getBooks(db, { id, search = "", category = "" } = {}) {
 }
 
 const encoder = new TextEncoder();
-const passwordIterations = 210000;
+// Cloudflare Workers currently rejects PBKDF2 iteration counts above 100,000.
+const passwordIterations = 100000;
 
 function bytesToBase64Url(bytes) {
   let binary = "";
